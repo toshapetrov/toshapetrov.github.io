@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://toshapetrov.ru/sitemap.xml
+Sitemap: https://toshapetrov.ru/video-sitemap.xml

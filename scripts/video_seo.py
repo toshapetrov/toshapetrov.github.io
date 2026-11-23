@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Video SEO generator for static HTML sites. Python 3.8+, stdlib only.
+
+  python3 scripts/video_seo.py scan   # generates/updates videos.json
+  python3 scripts/video_seo.py build  # reviews selected items, writes HTML/XML
+"""
+import argparse
+import json
+import re
+import sys
+from datetime import datetime
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+import xml.etree.ElementTree as ET
+
+BASE = 'https://toshapetrov.ru/'
+SITE_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
+VIDEO_NS = 'http://www.google.com/schemas/sitemap-video/1.1'
+BEGIN = '<!-- BEGIN GENERATED VIDEO SEO -->'
+END = '<!-- END GENERATED VIDEO SEO -->'
+ET.register_namespace('', SITE_NS)
+ET.register_namespace('video', VIDEO_NS)
+
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.videos = []
+        self.current = None
+        self.title = ''
+        self.description = ''
+        self.canonical = ''
+        self.published = ''
+        self.in_title = False
+        self.heading = ''
+        self.in_h1 = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'video':
+            self.current = {'src': a.get('src', '') or a.get('data-src', ''),
+                            'poster': a.get('poster', ''), 'label': a.get('aria-label', ''),
+                            'autoplay': 'autoplay' in a, 'muted': 'muted' in a,
+                            'loop': 'loop' in a}
+            self.videos.append(self.current)
+        elif tag == 'source' and self.current is not None and not self.current['src']:
+            self.current['src'] = a.get('src', '') or a.get('data-src', '')
+        elif tag == 'title': self.in_title = True
+        elif tag == 'h1' and not self.heading: self.in_h1 = True
+        elif tag == 'meta':
+            k = (a.get('name') or a.get('property') or '').lower()
+            if k in ('description', 'og:description') and not self.description: self.description = a.get('content', '')
+            if k in ('article:published_time', 'datepublished', 'date', 'publish_date') and not self.published:
+                self.published = a.get('content', '')
+        elif tag == 'link' and 'canonical' in (a.get('rel') or '').lower().split():
+            self.canonical = a.get('href', '')
+
+    def handle_endtag(self, tag):
+        if tag == 'video': self.current = None
+        elif tag == 'title': self.in_title = False
+        elif tag == 'h1': self.in_h1 = False
+
+    def handle_data(self, value):
+        if self.in_title: self.title += value
+        if self.in_h1: self.heading += value
+
+def pages(root):
+    for p in sorted(root.rglob('*.html')):
+        if not any(x in ('.git', 'node_modules', '.venv', 'venv') for x in p.relative_to(root).parts):
+            yield p
+
+def parse_page(path):
+    parser = PageParser()
+    parser.feed(path.read_text(encoding='utf-8-sig'))
+    return parser
+
+def public_url(path, root):
+    rel = path.relative_to(root).as_posix()
+    if rel == 'index.html': rel = ''
+    elif rel.endswith('/index.html'): rel = rel[:-10]
+    return urljoin(BASE, rel)
+
+def resolved(value, page_url):
+    return urljoin(page_url, value)
+
+def valid_http(value):
+    u = urlparse(value)
+    return u.scheme in ('http', 'https') and bool(u.netloc)
+
+def date_ok(value):
+    if not isinstance(value, str) or not value.strip(): return False
+    try:
+        dt = datetime.fromisoformat(value.replace('Z', '+00:00'))
+        return dt.tzinfo is not None
+    except (ValueError, TypeError): return False
+
+def load_json(path):
+    if not path.exists(): return []
+    raw = path.read_text(encoding='utf-8-sig').strip()
+    if not raw: return []
+    try: data = json.loads(raw)
+    except json.JSONDecodeError as ex:
+        raise ValueError('{}: invalid JSON (line {}, column {}): {}'.format(path, ex.lineno, ex.colno, ex.msg))
+    if not isinstance(data, list): raise ValueError('{} must contain a JSON list'.format(path))
+    return data
+
+def key(item):
+    return (str(item.get('page', '')), str(item.get('src', '')))
+
+def scan(root, manifest):
+    existing = load_json(manifest)
+    old = {key(item): item for item in existing if isinstance(item, dict)}
+    found = []
+    seen = set()
+    for path in pages(root):
+        parsed = parse_page(path)
+        relative = path.relative_to(root).as_posix()
+        for v in parsed.videos:
+            if not v['src']: continue
+            identity = (relative, v['src'])
+            if identity in seen: continue
+            seen.add(identity)
+            # Guess descriptions from page metadata, but never invent publication dates.
+            previous = old.get(identity, {})
+            candidate = {
+                'enabled': False,
+                'page': relative,
+                'src': v['src'],
+                'poster': v['poster'],
+                'name': (v['label'] or parsed.heading.strip() or parsed.title.strip()).strip(),
+                'description': parsed.description.strip(),
+                'uploadDate': parsed.published if date_ok(parsed.published) else '',
+                'backgroundHint': bool(v['autoplay'] and v['muted'] and v['loop']),
+            }
+            for field in ('enabled', 'poster', 'name', 'description', 'uploadDate'):
+                if field in previous: candidate[field] = previous[field]
+            found.append(candidate)
+    # Keep previously reviewed items that no longer exist so they are visible for audit,
+    # but disable them to prevent stale sitemap entries.
+    for identity, previous in old.items():
+        if identity not in seen:
+            item = dict(previous)
+            item['enabled'] = False
+            item['missingFromScan'] = True
+            found.append(item)
+    manifest.write_text(json.dumps(found, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    print('Found {} videos across HTML pages. Saved {}.'.format(len(seen), manifest))
+    print('Review candidates: set enabled=true for actual video works; confirm name, description, poster, uploadDate.')
+    print('BackgroundHint=true suggests decorative autoplay video; review before enabling.')
+    print('Retained previous manual edits and enabled flags on repeated scan.')
+
+def validate(item, root):
+    required = ('page', 'src', 'poster', 'name', 'description', 'uploadDate')
+    missing = [field for field in required if not isinstance(item.get(field), str) or not item[field].strip()]
+    if missing: raise ValueError('{}: missing {}'.format(item.get('page', '?'), ', '.join(missing)))
+    if not date_ok(item['uploadDate']):
+        raise ValueError('{}: uploadDate must be a real ISO-8601 date WITH timezone'.format(item['page']))
+    path = (root / item['page']).resolve()
+    try: path.relative_to(root.resolve())
+    except ValueError: raise ValueError('Unsafe page path: {}'.format(item['page']))
+    if not path.is_file(): raise ValueError('Missing HTML page: {}'.format(item['page']))
+    parsed = parse_page(path)
+    page_url = public_url(path, root)
+    src = resolved(item['src'], page_url)
+    poster = resolved(item['poster'], page_url)
+    if not (valid_http(src) and valid_http(poster)):
+        raise ValueError('Invalid video/poster URL: {}'.format(item['page']))
+    if not any(resolved(v['src'], page_url) == src and resolved(v['poster'], page_url) == poster for v in parsed.videos):
+        raise ValueError('Video src/poster do not match HTML: {}'.format(item['page']))
+    if parsed.canonical and resolved(parsed.canonical, page_url) != page_url:
+        raise ValueError('Canonical differs from page URL: {} -> {}'.format(item['page'], parsed.canonical))
+    return path, page_url, src, poster
+
+def strip_generated(raw):
+    return re.sub(re.escape(BEGIN) + r'.*?' + re.escape(END) + r'\s*', '', raw, flags=re.S)
+
+def write_page(path, objects):
+    raw = path.read_text(encoding='utf-8')
+    clean = strip_generated(raw)
+    if objects:
+        block = BEGIN + '\n<script type="application/ld+json">\n' + json.dumps(
+            {'@context': 'https://schema.org', '@graph': objects}, ensure_ascii=False, indent=2
+        ).replace('</', '<\\/') + '\n</script>\n' + END + '\n'
+        if not re.search(r'</head\s*>', clean, flags=re.I):
+            raise ValueError('Missing </head>: {}'.format(path))
+        clean = re.sub(r'</head\s*>', lambda m: block + m.group(0), clean, count=1, flags=re.I)
+    if clean != raw: path.write_text(clean, encoding='utf-8')
+
+def build(root, manifest):
+    entries = load_json(manifest)
+    selected = [e for e in entries if isinstance(e, dict) and e.get('enabled') is True]
+    if not selected:
+        print('No enabled videos: no files changed. Run scan and set enabled=true for reviewed videos.')
+        return
+    groups = {}
+    sitemap_entries = {}
+    # Validate all entries before touching any files.
+    for item in selected:
+        path, page_url, source, poster = validate(item, root)
+        identity = (page_url, source)
+        if identity in sitemap_entries: raise ValueError('Duplicate entry: {}'.format(identity))
+        sitemap_entries[identity] = (item, page_url, source, poster)
+        obj = {
+            '@type': 'VideoObject', '@id': page_url + '#video-' + str(len(groups.get(path, [])) + 1),
+            'name': item['name'], 'description': item['description'], 'thumbnailUrl': poster,
+            'uploadDate': item['uploadDate'], 'contentUrl': source,
+        }
+        if item.get('duration'): obj['duration'] = item['duration']
+        groups.setdefault(path, []).append(obj)
+    # Remove stale previously generated sections too.
+    previously_generated = [p for p in pages(root) if BEGIN in p.read_text(encoding='utf-8')]
+    for path in set(previously_generated) | set(groups):
+        write_page(path, groups.get(path, []))
+    urlset = ET.Element('{{{}}}urlset'.format(SITE_NS))
+    by_page = {}
+    for item, page_url, source, poster in sitemap_entries.values():
+        by_page.setdefault(page_url, []).append((item, source, poster))
+    for page_url, videos in sorted(by_page.items()):
+        url = ET.SubElement(urlset, '{{{}}}url'.format(SITE_NS))
+        ET.SubElement(url, '{{{}}}loc'.format(SITE_NS)).text = page_url
+        for item, source, poster in videos:
+            video = ET.SubElement(url, '{{{}}}video'.format(VIDEO_NS))
+            for tag, val in [('thumbnail_loc', poster), ('title', item['name']),
+                             ('description', item['description']), ('content_loc', source)]:
+                ET.SubElement(video, '{{{}}}{}'.format(VIDEO_NS, tag)).text = val
+    out = root / 'video-sitemap.xml'
+    xml_bytes = ET.tostring(urlset, encoding='utf-8', xml_declaration=True)
+    out.write_bytes(xml_bytes)
+    robots = root / 'robots.txt'
+    raw = robots.read_text(encoding='utf-8') if robots.exists() else 'User-agent: *\nAllow: /\n'
+    line = 'Sitemap: ' + urljoin(BASE, 'video-sitemap.xml')
+    if line not in raw.splitlines(): robots.write_text(raw.rstrip() + '\n' + line + '\n', encoding='utf-8')
+    print('Generated {} videos in {} pages; created {}'.format(len(selected), len(groups), out))
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('command', choices=['scan', 'build'])
+    ap.add_argument('--root', default='.')
+    ap.add_argument('--manifest', default='videos.json')
+    args = ap.parse_args()
+    root = Path(args.root).resolve()
+    manifest = root / args.manifest
+    try:
+        if args.command == 'scan': scan(root, manifest)
+        else: build(root, manifest)
+    except (ValueError, OSError) as exc:
+        print('ERROR: {}'.format(exc), file=sys.stderr)
+        sys.exit(1)
