@@ -91,7 +91,7 @@ def date_ok(value):
     if not isinstance(value, str) or not value.strip(): return False
     try:
         dt = datetime.fromisoformat(value.replace('Z', '+00:00'))
-        return dt.tzinfo is not None
+        return bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', value)) or dt.tzinfo is not None
     except (ValueError, TypeError): return False
 
 def load_json(path):
@@ -110,6 +110,7 @@ def key(item):
 def scan(root, manifest):
     existing = load_json(manifest)
     old = {key(item): item for item in existing if isinstance(item, dict)}
+    owners = {resolved(i['src'], urljoin(BASE, i['page'])): i['watchPage'] for i in existing if isinstance(i, dict) and i.get('watchPage') and i.get('enabled')}
     found = []
     seen = set()
     for path in pages(root):
@@ -134,6 +135,10 @@ def scan(root, manifest):
             }
             for field in ('enabled', 'poster', 'name', 'description', 'uploadDate'):
                 if field in previous: candidate[field] = previous[field]
+            candidate.update({k: v for k, v in previous.items() if k not in candidate and k != 'missingFromScan'})
+            owner = owners.get(resolved(v['src'], public_url(path, root)))
+            if owner and not relative.endswith(re.sub(r'^(en|zh)/', '', owner)):
+                candidate['enabled'] = False
             found.append(candidate)
     # Keep previously reviewed items that no longer exist so they are visible for audit,
     # but disable them to prevent stale sitemap entries.
@@ -154,7 +159,7 @@ def validate(item, root):
     missing = [field for field in required if not isinstance(item.get(field), str) or not item[field].strip()]
     if missing: raise ValueError('{}: missing {}'.format(item.get('page', '?'), ', '.join(missing)))
     if not date_ok(item['uploadDate']):
-        raise ValueError('{}: uploadDate must be a real ISO-8601 date WITH timezone'.format(item['page']))
+        raise ValueError('{}: uploadDate must be a real ISO-8601 date (date only or datetime with timezone)'.format(item['page']))
     path = (root / item['page']).resolve()
     try: path.relative_to(root.resolve())
     except ValueError: raise ValueError('Unsafe page path: {}'.format(item['page']))
@@ -189,9 +194,17 @@ def write_page(path, objects):
 def build(root, manifest):
     entries = load_json(manifest)
     selected = [e for e in entries if isinstance(e, dict) and e.get('enabled') is True]
-    if not selected:
-        print('No enabled videos: no files changed. Run scan and set enabled=true for reviewed videos.')
-        return
+    owned = {resolved(e['src'], urljoin(BASE, e['page'])) for e in selected if e.get('watchPage')}
+    ownership = set()
+    for e in selected:
+        source = resolved(e['src'], urljoin(BASE, e['page']))
+        if source in owned:
+            if not re.match(r'^(?:(en|zh)/)?videos/', e['page']):
+                raise ValueError('Full work must use its watch page: ' + e['page'])
+            language = e['page'].split('/')[0] if e['page'].startswith(('en/', 'zh/')) else 'ru'
+            identity = (language, source)
+            if identity in ownership: raise ValueError('Duplicate full work in language: ' + str(identity))
+            ownership.add(identity)
     groups = {}
     sitemap_entries = {}
     # Validate all entries before touching any files.
@@ -201,10 +214,13 @@ def build(root, manifest):
         if identity in sitemap_entries: raise ValueError('Duplicate entry: {}'.format(identity))
         sitemap_entries[identity] = (item, page_url, source, poster)
         obj = {
-            '@type': 'VideoObject', '@id': page_url + '#video-' + str(len(groups.get(path, [])) + 1),
+            '@type': 'VideoObject', 'url': page_url, 'mainEntityOfPage': page_url, '@id': page_url + '#video-' + str(len(groups.get(path, [])) + 1),
             'name': item['name'], 'description': item['description'], 'thumbnailUrl': poster,
             'uploadDate': item['uploadDate'], 'contentUrl': source,
         }
+        if item.get('watchPage'):
+            obj['inLanguage'] = 'zh-Hans' if item['page'].startswith('zh/') else 'en' if item['page'].startswith('en/') else 'ru'
+            obj['creator'] = {'@id': BASE + '#person'}
         if item.get('duration'): obj['duration'] = item['duration']
         groups.setdefault(path, []).append(obj)
     # Remove stale previously generated sections too.
@@ -221,7 +237,7 @@ def build(root, manifest):
         for item, source, poster in videos:
             video = ET.SubElement(url, '{{{}}}video'.format(VIDEO_NS))
             for tag, val in [('thumbnail_loc', poster), ('title', item['name']),
-                             ('description', item['description']), ('content_loc', source)]:
+                             ('description', item['description']), ('content_loc', source), ('publication_date', item['uploadDate'])]:
                 ET.SubElement(video, '{{{}}}{}'.format(VIDEO_NS, tag)).text = val
     out = root / 'video-sitemap.xml'
     xml_bytes = ET.tostring(urlset, encoding='utf-8', xml_declaration=True)

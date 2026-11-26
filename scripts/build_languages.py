@@ -9,6 +9,7 @@ ZH=json.loads((ROOT/'translations/zh.json').read_text())
 EN=json.loads((ROOT/'translations/en.json').read_text())
 RUFILES=[p.relative_to(ROOT).as_posix() for p in sorted(ROOT.rglob('*.html')) if p.relative_to(ROOT).parts[0] not in ['en','zh','pet'] and not p.name.startswith(('google','yandex'))]
 ZHFILES=['index.html','art-statement.html','portfolio.html','exhibitions.html','contact.html','links.html']+['exhibitions/'+s+'.html' for s in ['defile-v-kostyumah-lva-baksta-2026','obrazy-pamyati-2025','u-reki-dva-berega-2026','meoldica-gazgolder-2025','lenovo-2024','okno-v-pamyat-2026']]
+ZHFILES += ['videos/'+s+'.html' for s in ['v-potoke', 'katarsis', 'osoznanie', 'vse-patsany-popadayut-v-ray']]
 normalize=lambda s:' '.join(s.split())
 def tr(s):
  key=normalize(s)
@@ -29,6 +30,7 @@ def person(lang):
 def schema(lang,rel,title):
  page_type='ContactPage' if rel=='contact.html' else 'CollectionPage' if rel in ['portfolio.html','exhibitions.html','press.html'] else 'WebPage'
  page={'@type':page_type,'@id':url(lang,rel)+'#webpage','url':url(lang,rel),'name':title,'inLanguage':{'ru':'ru','en':'en','zh':'zh-Hans'}[lang],'about':{'@id':BASE+'/#person'},'isPartOf':{'@id':BASE+'/#website'}}
+ if rel.startswith('videos/'):page['mainEntity']={'@id':url(lang,rel)+'#video-1'}
  if rel=='art-statement.html':page['@type']='ProfilePage';page['mainEntity']={'@id':BASE+'/#person'}
  return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':[person(lang),{'@type':'WebSite','@id':BASE+'/#website','url':BASE+'/','name':'Tosha Petrov','inLanguage':['ru','en','zh-Hans'],'publisher':{'@id':BASE+'/#person'}},page]},ensure_ascii=False,separators=(',',':'))+'</script>'
 
@@ -51,16 +53,17 @@ def original_heading(rel):
  return normalize(unescape(re.sub('<[^>]+>','',match[1]))) if match else ''
 
 ORIGINAL_NAMES=list(dict.fromkeys([original_heading(rel).strip('«»') for rel in RUFILES if rel.startswith('exhibitions/')]+['Избыточность','Катарсис','У реки два берега','Окно в память','Хи-хи ха-ха','Седьмой сон','Куда идёт «новое» искусство?']))
-def with_original(source,translated):
+def with_original(source,translated,work=False):
  if not re.search('[А-Яа-яЁё]',source):return translated
  # Only title labels, never the surrounding descriptive paragraphs.
- matches=[name for name in ORIGINAL_NAMES if name in source and re.search('[А-Яа-яЁё]',name)]
+ names=list(dict.fromkeys(ORIGINAL_NAMES+([original_heading(rel).strip('«»') for rel in RUFILES if rel.startswith('videos/')] if work else [])))
+ matches=[name for name in names if name in source and re.search('[А-Яа-яЁё]',name)]
  matches=[name for name in matches if not any(name!=other and name in other for other in matches)]
  return translated+(' · '+ ' / '.join('«'+name+'»' for name in matches) if matches else '')
 
 class Translate(HTMLParser):
  def __init__(self,rel,lang='en'):
-  super().__init__(convert_charrefs=False);self.rel=rel;self.lang=lang;self.tag='';self.dictionary=EN if lang=='en' else ZH;self.out=[];self.skip=0;self.page=Inspect();self.page.feed(clean_source((ROOT/rel).read_text()));self.title=with_original(self.page.title,self.translate(self.page.title)) if rel.startswith('exhibitions/') else self.translate(self.page.title)
+  super().__init__(convert_charrefs=False);self.rel=rel;self.lang=lang;self.tag='';self.dictionary=EN if lang=='en' else ZH;self.out=[];self.skip=0;self.page=Inspect();self.page.feed(clean_source((ROOT/rel).read_text()));self.title=with_original(self.page.title,self.translate(self.page.title),rel.startswith('videos/')) if rel.startswith(('exhibitions/', 'videos/')) else self.translate(self.page.title)
  def translate(self,s):
   key=normalize(s)
   if re.search('[А-Яа-яЁё]',key):
@@ -108,7 +111,7 @@ class Translate(HTMLParser):
   if self.skip or not d.strip():self.out.append(d);return
   leading=re.match(r'^\s*',d).group(0);trailing=re.search(r'\s*$',d).group(0)
   translated=self.translate(d)
-  if self.tag in ['h1','h2','h3','a','title']:translated=with_original(normalize(d),translated)
+  if self.tag in ['h1','h2','h3','a','title']:translated=with_original(normalize(d),translated,self.rel.startswith('videos/'))
   self.out.append(leading+escape(translated,quote=False)+trailing)
  def handle_entityref(self,n):self.out.append('&'+n+';')
  def handle_charref(self,n):self.out.append('&#'+n+';')
@@ -154,6 +157,7 @@ def ensure_metrica(text):
  return text
 
 def finalize(text,lang,rel):
+ text=re.sub(r'<!-- (?:BEGIN|END) GENERATED VIDEO SEO -->\s*','',text)
  text=ensure_metrica(text)
  text=responsive_navigation(text,lang)
  # Rebuild generated metadata from current text; never add it to verification files.
@@ -179,6 +183,7 @@ def finalize(text,lang,rel):
 
 def clean_source(text):
  text=navigation_source(text)
+ text=re.sub(r'<!-- (?:BEGIN|END) GENERATED VIDEO SEO -->\s*','',text)
  text=re.sub(r'<nav class="language-nav".*?</nav>\s*','',text,flags=re.S)
  text=re.sub(r'<div class="footer-row">(.*?)</div>',r'\1',text,flags=re.S)
  return re.sub(r'<script type="application/ld\+json">.*?</script>\s*','',text,flags=re.S)
@@ -233,11 +238,13 @@ def build():
   p.write_text(ensure_metrica(p.read_text()))
  ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns)
  tree=ET.parse(ROOT/'sitemap.xml');root=tree.getroot();existing={e.text for e in root.iter('{'+ns+'}loc')}
- for lang,files in [('en',RUFILES),('zh',ZHFILES)]:
+ for lang,files in [('ru',RUFILES),('en',RUFILES),('zh',ZHFILES)]:
   for rel in files:
    address=url(lang,rel)
    if address not in existing:ET.SubElement(ET.SubElement(root,'{'+ns+'}url'),'{'+ns+'}loc').text=address
  tree.write(ROOT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
+ from video_seo import build as build_video
+ build_video(ROOT, ROOT/'videos.json')
  print('Built',len(RUFILES),'English and',len(ZHFILES),'Chinese pages; updated Russian structured data and sitemap.')
 
 if __name__=='__main__':build()

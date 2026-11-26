@@ -128,7 +128,7 @@
     "eventName": "OUTLINE"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "page": "en/exhibitions/hi-hi-ha-ha.html",
     "src": "../../images/hi-hi-ha-ha/artwork.mp4",
     "poster": "../../images/hi-hi-ha-ha/artwork.webp",
@@ -180,7 +180,7 @@
     "eventName": "Избыточность в Газгольдере"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "page": "en/exhibitions/meoldica-gazgolder-2025.html",
     "src": "../../images/meoldica-gazgolder-2025/video-03.mp4",
     "poster": "../../images/meoldica-gazgolder-2025/video-03.webp",
@@ -310,7 +310,7 @@
     "eventName": "Образы памяти"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "page": "en/exhibitions/okno-v-pamyat-2026.html",
     "src": "../../images/okno-v-pamyat-2026/artwork.mp4",
     "poster": "../../images/okno-v-pamyat-2026/artwork.webp",
@@ -399,7 +399,7 @@
     "eventName": "У реки два берега"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "page": "en/exhibitions/vnutrishow-2025.html",
     "src": "../../images/vnutrishow-2025/osoznanie.mp4",
     "poster": "../../images/vnutrishow-2025/osoznanie.webp",
@@ -433,6 +433,50 @@
     "backgroundHint": false,
     "eventStartDate": "2025-07-09",
     "eventName": "Куда идёт «новое» искусство? (VnutriShow)"
+  },
+  {
+    "enabled": true,
+    "page": "en/videos/katarsis.html",
+    "src": "../../images/meoldica-gazgolder-2025/video-03.mp4",
+    "poster": "../../images/meoldica-gazgolder-2025/video-03.webp",
+    "name": "Catharsis",
+    "description": "A video work about information noise and the possibility of finding silence and hearing yourself again.",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "en/videos/katarsis.html"
+  },
+  {
+    "enabled": true,
+    "page": "en/videos/osoznanie.html",
+    "src": "../../images/vnutrishow-2025/osoznanie.mp4",
+    "poster": "../../images/vnutrishow-2025/osoznanie.webp",
+    "name": "Awareness",
+    "description": "The complete video work Awareness, presented at the VnutriShow exhibition.",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "en/videos/osoznanie.html"
+  },
+  {
+    "enabled": true,
+    "page": "en/videos/v-potoke.html",
+    "src": "../../images/okno-v-pamyat-2026/artwork.mp4",
+    "poster": "../../images/okno-v-pamyat-2026/artwork.webp",
+    "name": "In the Flow",
+    "description": "A video work about the flow of images, information overload and returning to familiar media consumption habits.",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "en/videos/v-potoke.html"
+  },
+  {
+    "enabled": true,
+    "page": "en/videos/vse-patsany-popadayut-v-ray.html",
+    "src": "../../images/hi-hi-ha-ha/artwork.mp4",
+    "poster": "../../images/hi-hi-ha-ha/artwork.webp",
+    "name": "All Boys Go to Heaven",
+    "description": "The complete video work for the exhibition Hi-hi ha-ha, about memes and digital culture.",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "en/videos/vse-patsany-popadayut-v-ray.html"
   },
   {
     "enabled": true,
@@ -563,7 +607,7 @@
     "eventName": "OUTLINE"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "page": "exhibitions/hi-hi-ha-ha.html",
     "src": "../images/hi-hi-ha-ha/artwork.mp4",
     "poster": "../images/hi-hi-ha-ha/artwork.webp",
@@ -573,7 +617,8 @@
     "backgroundHint": false,
     "eventStartDate": "2026-06-26",
     "eventEndDate": "2026-08-18",
-    "eventName": "Хи-хи ха-ха"
+    "eventName": "Хи-хи ха-ха",
+    "watchPage": "videos/vse-patsany-popadayut-v-ray.html"
   },
   {
     "enabled": true,
@@ -615,7 +660,7 @@
     "eventName": "Избыточность в Газгольдере"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "page": "exhibitions/meoldica-gazgolder-2025.html",
     "src": "../images/meoldica-gazgolder-2025/video-03.mp4",
     "poster": "../images/meoldica-gazgolder-2025/video-03.webp",
@@ -625,7 +670,8 @@
     "backgroundHint": false,
     "eventStartDate": "2025-07-12",
     "eventEndDate": "2025-07-12",
-    "eventName": "Избыточность в Газгольдере"
+    "eventName": "Избыточность в Газгольдере",
+    "watchPage": "videos/katarsis.html"
   },
   {
     "enabled": true,
@@ -745,7 +791,7 @@
     "eventName": "Образы памяти"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "page": "exhibitions/okno-v-pamyat-2026.html",
     "src": "../images/okno-v-pamyat-2026/artwork.mp4",
     "poster": "../images/okno-v-pamyat-2026/artwork.webp",
@@ -754,7 +800,8 @@
     "uploadDate": "2026-11-11T12:00:00+03:00",
     "backgroundHint": false,
     "eventStartDate": "2026-11-03",
-    "eventName": "Окно в память"
+    "eventName": "Окно в память",
+    "watchPage": "videos/v-potoke.html"
   },
   {
     "enabled": true,
@@ -834,7 +881,7 @@
     "eventName": "У реки два берега"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "page": "exhibitions/vnutrishow-2025.html",
     "src": "../images/vnutrishow-2025/osoznanie.mp4",
     "poster": "../images/vnutrishow-2025/osoznanie.webp",
@@ -843,7 +890,8 @@
     "uploadDate": "2026-11-11T12:00:00+03:00",
     "backgroundHint": false,
     "eventStartDate": "2025-07-09",
-    "eventName": "Куда идёт «новое» искусство? (VnutriShow)"
+    "eventName": "Куда идёт «новое» искусство? (VnutriShow)",
+    "watchPage": "videos/osoznanie.html"
   },
   {
     "enabled": true,
@@ -868,6 +916,50 @@
     "backgroundHint": false,
     "eventStartDate": "2025-07-09",
     "eventName": "Куда идёт «новое» искусство? (VnutriShow)"
+  },
+  {
+    "enabled": true,
+    "page": "videos/katarsis.html",
+    "src": "../images/meoldica-gazgolder-2025/video-03.mp4",
+    "poster": "../images/meoldica-gazgolder-2025/video-03.webp",
+    "name": "Катарсис",
+    "description": "Видеоработа об информационном шуме и возможности вернуть тишину и снова услышать себя.",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "videos/katarsis.html"
+  },
+  {
+    "enabled": true,
+    "page": "videos/osoznanie.html",
+    "src": "../images/vnutrishow-2025/osoznanie.mp4",
+    "poster": "../images/vnutrishow-2025/osoznanie.webp",
+    "name": "Осознание",
+    "description": "Полная авторская видеоработа «Осознание», представленная на выставке VnutriShow.",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "videos/osoznanie.html"
+  },
+  {
+    "enabled": true,
+    "page": "videos/v-potoke.html",
+    "src": "../images/okno-v-pamyat-2026/artwork.mp4",
+    "poster": "../images/okno-v-pamyat-2026/artwork.webp",
+    "name": "В потоке",
+    "description": "Видеоработа о потоке образов, информационной перегрузке и возвращении к привычному потреблению медиа.",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "videos/v-potoke.html"
+  },
+  {
+    "enabled": true,
+    "page": "videos/vse-patsany-popadayut-v-ray.html",
+    "src": "../images/hi-hi-ha-ha/artwork.mp4",
+    "poster": "../images/hi-hi-ha-ha/artwork.webp",
+    "name": "Все пацаны попадают в рай",
+    "description": "Полная авторская видеоработа для выставки «Хи-хи ха-ха» о мемах и цифровой культуре.",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "videos/vse-patsany-popadayut-v-ray.html"
   },
   {
     "enabled": true,
@@ -920,7 +1012,7 @@
     "eventName": "Избыточность в Газгольдере"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "page": "zh/exhibitions/meoldica-gazgolder-2025.html",
     "src": "../../images/meoldica-gazgolder-2025/video-03.mp4",
     "poster": "../../images/meoldica-gazgolder-2025/video-03.webp",
@@ -1050,7 +1142,7 @@
     "eventName": "Образы памяти"
   },
   {
-    "enabled": true,
+    "enabled": false,
     "page": "zh/exhibitions/okno-v-pamyat-2026.html",
     "src": "../../images/okno-v-pamyat-2026/artwork.mp4",
     "poster": "../../images/okno-v-pamyat-2026/artwork.webp",
@@ -1085,5 +1177,49 @@
     "eventStartDate": "2026-03-21",
     "eventEndDate": "2026-08-30",
     "eventName": "У реки два берега"
+  },
+  {
+    "enabled": true,
+    "page": "zh/videos/katarsis.html",
+    "src": "../../images/meoldica-gazgolder-2025/video-03.mp4",
+    "poster": "../../images/meoldica-gazgolder-2025/video-03.webp",
+    "name": "净化",
+    "description": "这部视频作品探讨信息噪音，以及重获宁静、再次倾听自我的可能性。",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "zh/videos/katarsis.html"
+  },
+  {
+    "enabled": true,
+    "page": "zh/videos/osoznanie.html",
+    "src": "../../images/vnutrishow-2025/osoznanie.mp4",
+    "poster": "../../images/vnutrishow-2025/osoznanie.webp",
+    "name": "觉察",
+    "description": "在VnutriShow展览中展出的完整视频作品《觉察》。",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "zh/videos/osoznanie.html"
+  },
+  {
+    "enabled": true,
+    "page": "zh/videos/v-potoke.html",
+    "src": "../../images/okno-v-pamyat-2026/artwork.mp4",
+    "poster": "../../images/okno-v-pamyat-2026/artwork.webp",
+    "name": "在信息流中",
+    "description": "这部视频作品探讨图像洪流、信息过载，以及人们重返熟悉的媒体消费习惯。",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "zh/videos/v-potoke.html"
+  },
+  {
+    "enabled": true,
+    "page": "zh/videos/vse-patsany-popadayut-v-ray.html",
+    "src": "../../images/hi-hi-ha-ha/artwork.mp4",
+    "poster": "../../images/hi-hi-ha-ha/artwork.webp",
+    "name": "所有男孩都上天堂",
+    "description": "为探讨迷因与数字文化的《Хи-хи ха-ха》展览创作的完整视频作品。",
+    "uploadDate": "2026-11-11",
+    "backgroundHint": false,
+    "watchPage": "zh/videos/vse-patsany-popadayut-v-ray.html"
   }
 ]
