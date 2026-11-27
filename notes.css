@@ -1,0 +1,10 @@
+/* The shared document keeps its own familiar editing interface. */
+body.notes-page { max-width: 1120px; }
+.notes-document { display: block; width: 100%; height: 82vh; min-height: 640px; border: 1px solid #ddd; box-sizing: border-box; background: #fff; }
+.notes-open { font-size: .9em; }
+@media (max-width: 640px) {
+  .notes-document { height: 80vh; min-height: 480px; }
+}
+
+.content-page .notes-label { margin-top: 0; font-size: 1em; font-weight: 400; }
+.shared-notes { margin-top: 3rem; }

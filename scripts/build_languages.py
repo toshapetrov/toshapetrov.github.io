@@ -8,7 +8,7 @@ BASE='https://toshapetrov.ru'
 ZH=json.loads((ROOT/'translations/zh.json').read_text())
 EN=json.loads((ROOT/'translations/en.json').read_text())
 RUFILES=[p.relative_to(ROOT).as_posix() for p in sorted(ROOT.rglob('*.html')) if p.relative_to(ROOT).parts[0] not in ['en','zh','pet'] and not p.name.startswith(('google','yandex'))]
-ZHFILES=['index.html','art-statement.html','portfolio.html','exhibitions.html','contact.html','links.html']+['exhibitions/'+s+'.html' for s in ['defile-v-kostyumah-lva-baksta-2026','obrazy-pamyati-2025','u-reki-dva-berega-2026','meoldica-gazgolder-2025','lenovo-2024','okno-v-pamyat-2026']]
+ZHFILES=['index.html','art-statement.html','portfolio.html','exhibitions.html','contact.html','links.html','notes.html']+['exhibitions/'+s+'.html' for s in ['defile-v-kostyumah-lva-baksta-2026','obrazy-pamyati-2025','u-reki-dva-berega-2026','meoldica-gazgolder-2025','lenovo-2024','okno-v-pamyat-2026']]
 ZHFILES += ['videos/'+s+'.html' for s in ['v-potoke', 'katarsis', 'osoznanie', 'vse-patsany-popadayut-v-ray']]
 normalize=lambda s:' '.join(s.split())
 def tr(s):
