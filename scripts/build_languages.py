@@ -212,7 +212,11 @@ def selected_chinese(rel):
   if rel=='portfolio.html':
    previews={'okno-v-pamyat-2026':('okno-v-pamyat-2026/artwork-still.webp',1600,900),'u-reki-dva-berega-2026':('u-reki-dva-berega-2026/photo-04.webp',1672,941)}
    if slug in previews:body+='<figure><a href="exhibitions/'+slug+'.html"><img src="../images/'+previews[slug][0]+'" width="'+str(previews[slug][1])+'" height="'+str(previews[slug][2])+'" loading="lazy" decoding="async" alt="'+name+'"></a></figure>'
-  body+='<section><h2><a href="exhibitions/'+slug+'.html">'+name+'</a></h2><p class="meta">'+year+' · '+venue+'</p><p>'+description+'</p></section>'
+  body+='<section><h2><a href="exhibitions/'+slug+'.html">'+name+'</a></h2><p class="meta">'+year+' · '+venue+'</p><p>'+description+'</p>'
+  if rel=='portfolio.html' and slug in ['okno-v-pamyat-2026','meoldica-gazgolder-2025']:
+   work_slug={'okno-v-pamyat-2026':'v-potoke','meoldica-gazgolder-2025':'katarsis'}[slug]
+   body+='<p><a href="videos/'+work_slug+'.html">观看作品</a></p>'
+  body+='</section>'
  if rel=='portfolio.html':
   body+='<section><h2><a href="https://t.me/addstickers/this_is_the_end" target="_blank" rel="noopener noreferrer">一切都结束了 · «Это конец»</a></h2><p>为Telegram创作的原创贴纸包。</p><p class="project-meta">累计使用超过2.54亿次，安装超过470万次。Telegram累计统计数据，截至<time datetime="2026-11-15">2026年11月15日</time>。</p></section>'
  body+='<p><a href="../en/'+rel+'">查看完整列表（英文） →</a></p></main>'
