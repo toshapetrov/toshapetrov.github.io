@@ -172,7 +172,9 @@ def validate(item, root):
         raise ValueError('Invalid video/poster URL: {}'.format(item['page']))
     if not any(resolved(v['src'], page_url) == src and resolved(v['poster'], page_url) == poster for v in parsed.videos):
         raise ValueError('Video src/poster do not match HTML: {}'.format(item['page']))
-    if parsed.canonical and resolved(parsed.canonical, page_url) != page_url:
+    rel = path.relative_to(root.resolve()).as_posix()
+    preferred = ('https://toshapetrov.com/' + rel[3:]) if rel.startswith('en/') else ('https://toshapetrov.com/' + rel) if rel.startswith('zh/') else page_url
+    if parsed.canonical and resolved(parsed.canonical, page_url) not in (page_url, preferred):
         raise ValueError('Canonical differs from page URL: {} -> {}'.format(item['page'], parsed.canonical))
     return path, page_url, src, poster
 
@@ -246,6 +248,8 @@ def build(root, manifest):
     raw = robots.read_text(encoding='utf-8') if robots.exists() else 'User-agent: *\nAllow: /\n'
     line = 'Sitemap: ' + urljoin(BASE, 'video-sitemap.xml')
     if line not in raw.splitlines(): robots.write_text(raw.rstrip() + '\n' + line + '\n', encoding='utf-8')
+    from domain_policy import apply as apply_domain_policy
+    apply_domain_policy(root)
     print('Generated {} videos in {} pages; created {}'.format(len(selected), len(groups), out))
 
 if __name__ == '__main__':
