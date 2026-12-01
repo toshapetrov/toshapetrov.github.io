@@ -1,0 +1,29 @@
+body.fly-page { max-width: 860px; font-size: 16px; }
+.fly-page header { display: block; margin-bottom: 2.5rem; }
+.fly-page .back-link { font-size: .875rem; }
+.fly-page h1 { margin-bottom: .3rem; }
+.fly-page .subtitle { margin-top: 0; }
+.fly-page .archive { margin-top: 2rem; }
+.fly-page figure { margin: 0 0 2rem; }
+.fly-page figure a { display: block; margin: 0; }
+.fly-page figure img { display: block; width: 100%; height: auto; }
+.fly-page .archive > figure:first-child, .fly-page .archive > figure:last-child { max-width: 520px; margin: 0 auto 3rem; }
+.fly-page .archive-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; align-items: start; }
+.fly-page .film { max-width: 576px; margin: 1rem auto 3rem; }
+.fly-page video { display: block; width: 100%; background: #111; }
+.fly-page figcaption { margin-top: .75rem; font-size: .875rem; color: #555; }
+.fly-page .author-text { max-width: 660px; margin: 4rem auto 0; }
+.fly-page .author-text p { margin: 1.3rem 0; }
+.fly-page .context-note { font-size: .875rem; color: #666; }
+.fly-page .context-note { border-top: 1px solid #ddd; margin-top: 2rem; }
+@media (max-width: 560px) { .fly-page .archive-pair { grid-template-columns: minmax(0,1fr); gap: 0; } .fly-page figure { margin-bottom: 1.25rem; } }
+
+.fly-page .context-note a { color: inherit; text-decoration: underline; }
+
+.fly-page .tiktok-player { display: block; width: 100%; height: auto; aspect-ratio: 576 / 850; border: 0; background: #111; }
+
+.fly-page .film [hidden] { display: none; }
+.fly-page .player-fallback img { width: 100%; height: auto; display: block; }
+.fly-page .player-fallback p { font-size: .875rem; }
+.fly-page .player-retry { font: inherit; color: inherit; padding: .65rem 1rem; background: #fff; border: 1px solid #999; cursor: pointer; }
+.fly-page .player-retry:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
