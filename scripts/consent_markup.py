@@ -6,16 +6,20 @@ from html import escape
 
 COUNTER = 102196430
 LABELS = {
-    'ru': ('Политика конфиденциальности', 'Изменить настройки cookie', 'Открыть в'),
-    'en': ('Privacy Policy', 'Change cookie settings', 'Open in'),
+    'ru': ('Конфиденциальность', 'Изменить настройки cookie', 'Открыть в'),
+    'en': ('Privacy', 'Change cookie settings', 'Open in'),
     'zh': ('隐私政策', '更改 Cookie 设置', '打开'),
 }
+
+
+FOOTER_MARKUP = re.compile(r'<!-- BEGIN COOKIE FOOTER -->.*?<!-- END COOKIE FOOTER -->\s*', re.S)
+FOOTER_NAME = '<p class="footer-name">Тоша Петров / Tosha Petrov</p>'
 
 
 def strip_consent(text):
     text = re.sub(r'<!-- BEGIN SITE CONSENT -->.*?<!-- END SITE CONSENT -->\s*', '', text, flags=re.S)
     text = re.sub(r'<!-- BEGIN COOKIE SETTINGS -->.*?<!-- END COOKIE SETTINGS -->\s*', '', text, flags=re.S)
-    return re.sub(r'<!-- BEGIN COOKIE FOOTER -->.*?<!-- END COOKIE FOOTER -->\s*', '', text, flags=re.S)
+    return FOOTER_MARKUP.sub('', text)
 
 
 def protect_embeds(text, open_label, poster):
@@ -72,17 +76,34 @@ def apply(text, lang, rel, analytics=True, *, com=False):
         scripts += f'<script defer src="{relative("analytics.js")}" data-counter-id="{counter}"></script>\n'
     scripts += '<!-- END SITE CONSENT -->\n'
     text = text.replace('</head>', scripts + '</head>', 1)
-    footer = ('<!-- BEGIN COOKIE FOOTER -->'
-              f'<div class="cookie-footer"><a href="{privacy}">{privacy_title}</a></div>'
-              '<!-- END COOKIE FOOTER -->')
+    return add_privacy_link(text, privacy, privacy_title, rel)
+
+
+def add_privacy_link(text, privacy, privacy_title, rel):
+    text = FOOTER_MARKUP.sub('', text)
+    link = ('<!-- BEGIN COOKIE FOOTER -->'
+            f'<a class="footer-privacy" href="{privacy}">{privacy_title}</a>'
+            '<!-- END COOKIE FOOTER -->')
     if rel.startswith('pet/'):
+        # The experiment renders its own footer in React. Keep the site row in the static footer.
         empty = '<footer class="cookie-page-footer"></footer>'
-        if empty not in text:
+        if '<footer class="cookie-page-footer">' not in text:
             text = re.sub(r'</body\s*>', lambda m: empty + '\n' + m[0], text, count=1, flags=re.I)
-        return text.replace(empty, empty.replace('</footer>', footer + '</footer>'), 1)
-    if '</footer>' in text:
-        return text.replace('</footer>', footer + '</footer>', 1)
-    return re.sub(r'</body\s*>', lambda m: '<footer>' + footer + '</footer>\n' + m[0], text, count=1, flags=re.I)
+        nav = ('<nav class="language-nav" aria-label="Язык сайта">'
+               '<a href="scannerglitch.html" lang="ru" hreflang="ru" aria-current="page">ру</a>'
+               '<span aria-hidden="true">/</span>'
+               '<a href="https://toshapetrov.com/" lang="en" hreflang="en">en</a>'
+               '<span aria-hidden="true">/</span>'
+               '<a href="https://toshapetrov.com/zh/" lang="zh-Hans" hreflang="zh-Hans">中文</a></nav>')
+        empty_row = '<div class="footer-row">' + FOOTER_NAME + nav + '</div>'
+        text = text.replace(empty, '<footer class="cookie-page-footer">' + empty_row + '</footer>', 1)
+    if '<div class="footer-row">' not in text:
+        # Standalone profile pages previously contained only the language switch.
+        text = re.sub(r'(<footer[^>]*>(?:(?!</footer>).)*?)(<nav class="language-nav".*?</nav>)',
+                      lambda m: m[1] + '<div class="footer-row">' + FOOTER_NAME + m[2] + '</div>',
+                      text, count=1, flags=re.S)
+    return re.sub(r'(<div class="footer-row">.*?)(<nav class="language-nav")',
+                  lambda m: m[1] + link + m[2], text, count=1, flags=re.S)
 
 
 def update_tree(root):

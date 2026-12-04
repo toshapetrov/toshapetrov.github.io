@@ -160,7 +160,7 @@ def finalize(text,lang,rel):
  i=Inspect();i.feed(text)
  text=text.replace('</head>',schema(lang,rel,i.title)+'\n</head>',1)
  text=re.sub(r'<div class="footer-row">(.*?)</div>',r'\1',text,flags=re.S)
- row=language_nav(lang,rel) if rel=='links.html' else '<div class="footer-row"><p class="footer-name">Тоша Петров / Tosha Petrov</p>'+language_nav(lang,rel)+'</div>'
+ row='<div class="footer-row"><p class="footer-name">Тоша Петров / Tosha Petrov</p>'+language_nav(lang,rel)+'</div>'
  def footer(match):
   content=re.sub(r'<p(?: class="footer-name")?>\s*(?:Тоша Петров / Tosha Petrov|Tosha Petrov)\s*</p>','',match[2])
   return match[1]+content.strip()+row+'</footer>'

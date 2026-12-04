@@ -9,9 +9,21 @@
   const version = 1;
   const disable = 'disableYaCounter' + counter;
   const copy = {
-    ru: ['Файлы cookie', 'Я использую Яндекс Метрику, чтобы понимать, как посетители взаимодействуют с сайтом и моими работами.', 'Политика конфиденциальности', 'Принять', 'Отклонить', 'Загрузить', 'При загрузке откроется сторонний сервис. Он может использовать свои cookie.'],
-    en: ['Cookies', 'I use Yandex Metrica to understand how visitors interact with the site and my work.', 'Privacy Policy', 'Accept', 'Reject', 'Load', 'Loading connects to a third-party service that may use its own cookies.'],
-    zh: ['Cookie 设置', '我使用 Yandex Metrica 了解访客如何与网站和我的作品互动。', '隐私政策', '接受', '拒绝', '加载', '加载后将连接第三方服务，该服务可能使用自己的 Cookie。'],
+    ru: {
+      lines: ['Cookie помогают анализировать', 'посещаемость и интерес к работам.'],
+      separator: ' ', accept: 'Хорошо', reject: 'Отклонить аналитические cookie',
+      load: 'Загрузить', embedNotice: 'При загрузке откроется сторонний сервис. Он может использовать свои cookie.',
+    },
+    en: {
+      lines: ['Cookies help analyse site traffic', 'and interest in the artworks.'],
+      separator: ' ', accept: 'OK', reject: 'Decline analytics cookies',
+      load: 'Load', embedNotice: 'Loading connects to a third-party service that may use its own cookies.',
+    },
+    zh: {
+      lines: ['Cookie 有助于分析网站访问量', '及访客对作品的兴趣。'],
+      separator: '', accept: '好的', reject: '拒绝分析类 Cookie',
+      load: '加载', embedNotice: '加载后将连接第三方服务，该服务可能使用自己的 Cookie。',
+    },
   }[document.documentElement.lang.split('-')[0]];
 
   function readChoice() {
@@ -80,19 +92,19 @@
   const banner = element('section');
   banner.className = 'cookie-banner';
   banner.hidden = true;
-  banner.setAttribute('aria-labelledby', 'cookie-banner-title');
+  banner.setAttribute('aria-labelledby', 'cookie-banner-message');
   banner.tabIndex = -1;
-  const heading = element('h2', copy[0]);
-  heading.id = 'cookie-banner-title';
-  const privacy = element('a', copy[2]);
-  privacy.href = script.dataset.privacyUrl;
-  const actions = element('div');
-  actions.className = 'cookie-actions';
-  const accept = element('button', copy[3]);
-  const reject = element('button', copy[4]);
+  const message = element('p');
+  message.id = 'cookie-banner-message';
+  const [firstLine, secondLine] = copy.lines;
+  message.append(element('span', firstLine), element('span', copy.separator + secondLine));
+  const accept = element('button', copy.accept);
+  accept.className = 'cookie-accept';
+  const reject = element('button', '×');
+  reject.className = 'cookie-close';
+  reject.setAttribute('aria-label', copy.reject);
   accept.type = reject.type = 'button';
-  actions.append(accept, reject);
-  banner.append(heading, element('p', copy[1]), privacy, actions);
+  banner.append(message, accept, reject);
   document.body.append(banner);
 
   function update(choice) {
@@ -141,8 +153,8 @@
     const button = placeholder.querySelector('[data-load-embed]');
     if (!button) return;
     const provider = button.dataset.loadEmbed;
-    button.textContent = copy[5] + ' ' + provider;
-    placeholder.querySelector('[data-embed-notice]').textContent = copy[6];
+    button.textContent = copy.load + ' ' + provider;
+    placeholder.querySelector('[data-embed-notice]').textContent = copy.embedNotice;
     button.hidden = false;
     button.addEventListener('click', () => {
       frame.src = frame.dataset.embedSrc;

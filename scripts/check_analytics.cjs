@@ -1,0 +1,199 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '../analytics.js'), 'utf8');
+const host = 'https://toshapetrov.ru';
+
+function fixture(page = '/exhibitions/test.html', lang = 'ru', frames = []) {
+  const calls = [];
+  const handlers = {};
+  const frameHandlers = {};
+  const document = {
+    currentScript: {dataset: {counterId: '102196430'}},
+    documentElement: {lang},
+    baseURI: host + page + '?private=1',
+    querySelector: () => ({textContent: 'Проект'}),
+    querySelectorAll: selector => selector.startsWith('iframe[src]') ? frames : [],
+    addEventListener(name, callback) {
+      (handlers[name] ??= []).push(callback);
+    },
+  };
+  const window = {
+    siteCookieConsent: {analyticsAllowed: () => true},
+    ym(...args) { calls.push(args); },
+    addEventListener(name, callback) { frameHandlers[name] = callback; },
+  };
+  const context = {window, document, URL, location: new URL(document.baseURI)};
+  const fire = (type, target, more = {}) => handlers[type]?.forEach(fn => fn({type, target, ...more}));
+  vm.runInNewContext(source, context);
+  return {
+    document, window, fire, calls,
+    goals: () => calls.map(call => call[2]),
+    message: data => frameHandlers.message(data),
+    reloadScript: () => vm.runInNewContext(source, context),
+  };
+}
+
+function video(id, options = {}) {
+  return {
+    currentSrc: host + '/images/project/' + id + '.mp4',
+    currentTime: 0, duration: 100, dataset: {videoType: 'artwork'}, played: {length: 0},
+    matches: selector => selector === 'video', closest: () => null,
+    getAttribute: name => name === 'aria-label' ? 'Работа' : null,
+    setRanges(ranges, time = ranges.at(-1)?.[1] ?? 0) {
+      this.currentTime = time;
+      this.played = {length: ranges.length, start: i => ranges[i][0], end: i => ranges[i][1]};
+    },
+    ...options,
+  };
+}
+
+function link(href, options = {}) {
+  const target = {
+    href, dataset: {}, textContent: 'Подпись', hasAttribute: () => false,
+    closest: selector => selector === 'main' || selector.startsWith('a[') ? target : null,
+    querySelector: () => null, getAttribute: () => null, ...options,
+  };
+  return target;
+}
+
+{
+  const f = fixture();
+  const work = video('one');
+  f.reloadScript();
+  f.fire('playing', work);
+  work.setRanges([[0, 10]]);
+  f.fire('pause', work);
+  f.fire('playing', work);
+  assert.deepEqual(f.goals(), ['video_play']);
+  for (const mark of [25, 50, 75, 90]) {
+    work.setRanges([[0, mark]]);
+    f.fire('timeupdate', work);
+    assert.equal(f.calls.at(-1)[3].video_progress, mark);
+  }
+  work.setRanges([[0, 100]]);
+  f.fire('ended', work);
+  f.fire('ended', work);
+  assert.deepEqual(f.goals(), ['video_play', 'video_25', 'video_50', 'video_75', 'video_90', 'video_complete']);
+  const [, method, , params] = f.calls[0];
+  assert.equal(method, 'reachGoal');
+  assert.equal(params.video_id, '/images/project/one.mp4');
+  assert.equal(params.project_id, 'test');
+  assert.equal(params.page_path, '/exhibitions/test.html');
+}
+
+{
+  const f = fixture();
+  const seek = video('seek');
+  f.fire('playing', seek);
+  seek.setRanges([[0, 3]], 99);
+  f.fire('seeking', seek);
+  f.fire('seeked', seek);
+  seek.setRanges([[0, 3], [99, 100]]);
+  f.fire('ended', seek);
+  assert.deepEqual(f.goals(), ['video_play']);
+  seek.setRanges([[0, 24], [99, 100]]);
+  f.fire('timeupdate', seek);
+  seek.setRanges([[0, 24], [10, 23], [99, 100]], 23);
+  f.fire('timeupdate', seek);
+  assert.deepEqual(f.goals(), ['video_play', 'video_25']);
+  const loop = video('loop', {loop: true});
+  f.fire('playing', loop);
+  loop.setRanges([[0, 99.8]]);
+  f.fire('timeupdate', loop);
+  loop.setRanges([[0, 100]], 0);
+  f.fire('seeking', loop);
+  f.fire('timeupdate', loop);
+  loop.setRanges([[0, 100]], 0.1);
+  f.fire('timeupdate', loop);
+  assert.equal(f.goals().filter(goal => goal === 'video_complete').length, 1);
+  assert.equal(f.goals().filter(goal => goal === 'video_play').length, 2);
+  f.document.fullscreenElement = loop;
+  f.fire('fullscreenchange');
+  f.fire('webkitbeginfullscreen', loop);
+  assert.equal(f.goals().filter(goal => goal === 'video_fullscreen').length, 1);
+  f.fire('playing', video('background', {autoplay: true}));
+  assert.equal(f.goals().filter(goal => goal === 'video_play').length, 2);
+}
+
+{
+  const f = fixture();
+  f.fire('click', link(host + '/images/picture.webp'));
+  f.fire('click', link('https://museum.example/exhibition?token=secret#private'));
+  assert.deepEqual(f.goals(), ['image_open', 'project_source']);
+  assert.equal(f.calls.at(-1)[3].destination_url, 'https://museum.example/exhibition');
+  for (const [destination, expected] of [['/exhibitions/test.html', 'translation'], ['/zh/', 'language_home']]) {
+    const translated = link('https://toshapetrov.com' + destination, {hreflang: 'zh-Hans'});
+    translated.closest = () => translated;
+    f.fire('click', translated);
+    assert.equal(f.calls.at(-1)[3].destination_type, expected);
+    assert.equal(f.calls.at(-1)[3].destination_host, 'toshapetrov.com');
+  }
+  delete f.window.ym;
+  assert.doesNotThrow(() => f.fire('click', link('https://museum.example/')));
+  f.window.ym = () => { throw Error('blocked'); };
+  assert.doesNotThrow(() => f.fire('playing', video('blocked')));
+}
+
+{
+  const f = fixture('/en/press.html', 'en');
+  for (const target of [host, 'https://toshapetrov.com/', 'https://t.me/artist', 'mailto:a@example.com']) {
+    f.fire('click', link(target));
+  }
+  f.fire('auxclick', link('https://magazine.example/story?tracking=1'), {button: 1});
+  assert.deepEqual(f.goals(), ['press_outbound']);
+  assert.equal(f.calls[0][3].destination_url, 'https://magazine.example/story');
+}
+
+{
+  const frame = {
+    src: 'https://www.tiktok.com/player/v1/7714422563434155272?autoplay=0',
+    dataset: {videoType: 'artwork'},
+    contentWindow: {}, closest: () => null,
+    getAttribute: () => null, title: 'The Fly’s Performance',
+  };
+  const f = fixture('/performans-muhi-2026.html', 'ru', [frame]);
+  const message = (type, value, overrides) => f.message({
+    origin: 'https://www.tiktok.com', source: frame.contentWindow,
+    data: {'x-tiktok-player': true, type, value}, ...overrides,
+  });
+  message('onStateChange', 1, {origin: 'https://unrelated.example'});
+  message('onStateChange', 1, {source: {}});
+  message('onStateChange', 0);
+  assert.deepEqual(f.goals(), []);
+  message('onCurrentTime', {currentTime: 0, duration: 30});
+  message('onStateChange', 1);
+  message('onCurrentTime', {currentTime: 29, duration: 30});
+  message('onStateChange', 0);
+  message('onStateChange', 1);
+  assert.deepEqual(f.goals(), ['video_play']);
+  assert.equal(f.calls[0][3].video_duration, 30);
+  assert.equal(f.calls[0][3].video_progress, undefined);
+}
+{
+  const f = fixture();
+  let consent = false;
+  f.window.siteCookieConsent = {analyticsAllowed: () => consent};
+  const media = video('consent');
+  f.fire('playing', media);
+  f.fire('click', link('https://museum.example/'));
+  assert.deepEqual(f.goals(), []);
+  media.setRanges([[0, 60]]);
+  f.document.querySelectorAll = () => [media];
+  consent = true;
+  f.fire('site:analytics-consent');
+  f.fire('playing', media);
+  media.setRanges([[0, 80]]);
+  f.fire('timeupdate', media);
+  assert.deepEqual(f.goals(), ['video_play']);
+  media.setRanges([[0, 85]]);
+  f.fire('timeupdate', media);
+  assert.deepEqual(f.goals(), ['video_play', 'video_25']);
+  consent = false;
+  media.setRanges([[0, 100]]);
+  f.fire('ended', media);
+  assert.deepEqual(f.goals(), ['video_play', 'video_25']);
+}
+console.log('Analytics event scenarios passed without contacting Yandex Metrica.');
