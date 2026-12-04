@@ -26,6 +26,7 @@ class PageParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.videos = []
+        self.iframe_sources = []
         self.current = None
         self.title = ''
         self.description = ''
@@ -45,6 +46,9 @@ class PageParser(HTMLParser):
             self.videos.append(self.current)
         elif tag == 'source' and self.current is not None and not self.current['src']:
             self.current['src'] = a.get('src', '') or a.get('data-src', '')
+        elif tag == 'iframe':
+            source = a.get('src') or a.get('data-embed-src')
+            if source: self.iframe_sources.append(source)
         elif tag == 'title': self.in_title = True
         elif tag == 'h1' and not self.heading: self.in_h1 = True
         elif tag == 'meta':
@@ -242,6 +246,31 @@ def build(root, manifest):
                              ('description', item['description']), ('content_loc', source), ('publication_date', item['uploadDate'])]:
                 ET.SubElement(video, '{{{}}}{}'.format(VIDEO_NS, tag)).text = val
     out = root / 'video-sitemap.xml'
+    # Keep manually registered iframe videos as long as their player is still embedded.
+    if out.exists():
+        loc_tag = '{{{}}}loc'.format(SITE_NS)
+        video_tag = '{{{}}}video'.format(VIDEO_NS)
+        player_tag = '{{{}}}player_loc'.format(VIDEO_NS)
+        rows = {row.findtext(loc_tag): row for row in urlset}
+        for old_row in ET.parse(out).getroot():
+            address = old_row.findtext(loc_tag)
+            if not address or urlparse(address).netloc != urlparse(BASE).netloc:
+                continue
+            path = root / urlparse(address).path.lstrip('/')
+            players = [video for video in old_row.findall(video_tag) if video.findtext(player_tag)]
+            if not players or not path.is_file():
+                continue
+            def player_location(src):
+                url = urlparse(urljoin(address, src))
+                return url.scheme, url.netloc, url.path
+            embedded = {player_location(src) for src in parse_page(path).iframe_sources}
+            for video in players:
+                if player_location(video.findtext(player_tag)) not in embedded:
+                    continue
+                if address not in rows:
+                    rows[address] = ET.SubElement(urlset, '{{{}}}url'.format(SITE_NS))
+                    ET.SubElement(rows[address], loc_tag).text = address
+                rows[address].append(video)
     xml_bytes = ET.tostring(urlset, encoding='utf-8', xml_declaration=True)
     out.write_bytes(xml_bytes)
     robots = root / 'robots.txt'

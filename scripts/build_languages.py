@@ -3,12 +3,15 @@ from html.parser import HTMLParser
 from html import escape,unescape
 from urllib.parse import urlsplit,urlunsplit,unquote
 import re,json,posixpath,xml.etree.ElementTree as ET
+from consent_markup import apply as attach_consent, strip_consent
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://toshapetrov.ru'
 ZH=json.loads((ROOT/'translations/zh.json').read_text())
 EN=json.loads((ROOT/'translations/en.json').read_text())
-RUFILES=[p.relative_to(ROOT).as_posix() for p in sorted(ROOT.rglob('*.html')) if p.relative_to(ROOT).parts[0] not in ['en','zh','pet'] and not p.name.startswith(('google','yandex'))]
-ZHFILES=['index.html','art-statement.html','portfolio.html','exhibitions.html','contact.html','links.html','notes.html']+['exhibitions/'+s+'.html' for s in ['defile-v-kostyumah-lva-baksta-2026','obrazy-pamyati-2025','u-reki-dva-berega-2026','meoldica-gazgolder-2025','lenovo-2024','okno-v-pamyat-2026']]
+# This project has separately authored RU and EN versions.
+MANUAL_PROJECT='performans-muhi-2026.html'
+RUFILES=[p.relative_to(ROOT).as_posix() for p in sorted(ROOT.rglob('*.html')) if p.relative_to(ROOT).parts[0] not in ['en','zh','pet'] and not p.name.startswith(('google','yandex')) and p.name != MANUAL_PROJECT]
+ZHFILES=['index.html','art-statement.html','portfolio.html','exhibitions.html','contact.html','links.html','notes.html','privacy.html']+['exhibitions/'+s+'.html' for s in ['defile-v-kostyumah-lva-baksta-2026','obrazy-pamyati-2025','u-reki-dva-berega-2026','meoldica-gazgolder-2025','lenovo-2024','okno-v-pamyat-2026']]
 ZHFILES += ['videos/'+s+'.html' for s in ['v-potoke', 'katarsis', 'osoznanie', 'vse-patsany-popadayut-v-ray']]
 normalize=lambda s:' '.join(s.split())
 def tr(s):
@@ -78,12 +81,12 @@ class Translate(HTMLParser):
    u=urlsplit(a[key])
    if u.scheme or u.netloc or not u.path:continue
    target=posixpath.normpath(posixpath.join(posixpath.dirname(self.rel),unquote(u.path))) if not u.path.startswith('/') else u.path.lstrip('/')
-   if target in RUFILES:target=(self.lang if self.lang=='en' or target in ZHFILES else 'en')+'/'+target
+   if target in RUFILES or target == MANUAL_PROJECT:target=(self.lang if self.lang=='en' or target in ZHFILES else 'en')+'/'+target
    a[key]=urlunsplit(('','',posixpath.relpath(target,posixpath.dirname(self.lang+'/'+self.rel)),u.query,u.fragment))
-  for key in ['alt','aria-label','title']:
+  for key in ['alt','aria-label','title','data-project-title','data-video-title']:
    if key in a and a[key] and re.search('[А-Яа-яЁё]',a[key]):
     k=normalize(a[key])
-    a[key]=self.dictionary.get(k,{'alt':self.title+(' — image' if self.lang=='en' else ' — 图片'),'aria-label':('Open image' if tag=='a' else 'Video' if tag=='video' else 'Navigation') if self.lang=='en' else ('查看图片' if tag=='a' else '视频' if tag=='video' else '导航'),'title':self.title}[key])
+    a[key]=self.dictionary.get(k,{'alt':self.title+(' — image' if self.lang=='en' else ' — 图片'),'aria-label':('Open image' if tag=='a' else 'Video' if tag=='video' else 'Navigation') if self.lang=='en' else ('查看图片' if tag=='a' else '视频' if tag=='video' else '导航'),'title':self.title,'data-project-title':a[key],'data-video-title':a[key]}[key])
   if tag=='meta':
    name=a.get('name') or a.get('property')
    if name in ['og:title','twitter:title']:a['content']=self.title
@@ -142,23 +145,9 @@ def responsive_navigation(text,lang):
   return nav.replace('class="site-nav"','class="site-nav site-nav-desktop"',1)+'\n<details class="mobile-menu"><summary>'+label+'<span class="menu-symbol" aria-hidden="true"></span></summary>'+nav+'</details>'
  return re.sub(r'<nav class="site-nav"[^>]*>.*?</nav>',render,text,flags=re.S)
 
-METRICA_SCRIPT='<script type="text/javascript" >\n   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};\n   m[i].l=1*new Date();\n   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}\n   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})\n   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");\n\n   ym(102196430, "init", {\n        clickmap:true,\n        trackLinks:true,\n        accurateTrackBounce:true,\n        webvisor:true\n   });\n</script>'
-METRICA_NOSCRIPT='<noscript><div><img src="https://mc.yandex.ru/watch/102196430" style="position:absolute;left:-9999px;" alt=""></div></noscript>'
-
-def ensure_metrica(text):
- # Keep the existing counter and settings, and initialize it exactly once.
- text=re.sub(r'<script\b[^>]*>.*?</script>\s*',lambda m:'' if re.search(r'ym\(\s*102196430\s*,',m[0]) else m[0],text,flags=re.S)
- text=re.sub(r'<noscript\b[^>]*>.*?</noscript>\s*',lambda m:'' if 'mc.yandex.ru/watch/102196430' in m[0] else m[0],text,flags=re.S)
- charset=re.search(r'<meta\s+charset=[^>]*>',text,re.I)
- position=charset.end() if charset else re.search(r'<head[^>]*>',text,re.I).end()
- text=text[:position]+'\n'+METRICA_SCRIPT+'\n'+text[position:].lstrip('\r\n')
- body=re.search(r'<body[^>]*>',text,re.I)
- if body:text=text[:body.end()]+'\n'+METRICA_NOSCRIPT+'\n'+text[body.end():].lstrip('\r\n')
- return text
-
 def finalize(text,lang,rel):
  text=re.sub(r'<!-- (?:BEGIN|END) GENERATED VIDEO SEO -->\s*','',text)
- text=ensure_metrica(text)
+ text=strip_consent(text)
  text=responsive_navigation(text,lang)
  # Rebuild generated metadata from current text; never add it to verification files.
  text=re.sub(r'<link\b[^>]*rel="alternate"[^>]*>\s*','',text)
@@ -179,10 +168,12 @@ def finalize(text,lang,rel):
   text=re.sub(r'(<footer\b[^>]*>)(.*?)</footer>',footer,text,flags=re.S)
  else:
   text=text.replace('</body>','<footer class="site-footer">'+row+'</footer>\n</body>',1)
- return text
+ return attach_consent(text,lang,rel)
 
 def clean_source(text):
- text=navigation_source(text)
+ text=navigation_source(strip_consent(text))
+ text=re.sub(r'<div data-embed-placeholder>.*?</div>','',text,flags=re.S)
+ text=re.sub(r'<iframe hidden ([^>]*?)data-embed-src=',r'<iframe \1src=',text)
  text=re.sub(r'<!-- (?:BEGIN|END) GENERATED VIDEO SEO -->\s*','',text)
  text=re.sub(r'<nav class="language-nav".*?</nav>\s*','',text,flags=re.S)
  text=re.sub(r'<div class="footer-row">(.*?)</div>',r'\1',text,flags=re.S)
@@ -231,6 +222,10 @@ def selected_chinese(rel):
  return text
 
 def build():
+ for lang in ('ru','en'):
+  path=ROOT/dest(lang,MANUAL_PROJECT)
+  if path.is_file():
+   path.write_text(attach_consent(path.read_text(),lang,MANUAL_PROJECT))
  for rel in RUFILES:
   out=ROOT/'en'/rel;out.parent.mkdir(parents=True,exist_ok=True);out.write_text(finalize(translated(rel,'en'),'en',rel))
  for rel in ZHFILES:
@@ -239,7 +234,7 @@ def build():
  for rel in RUFILES:
   p=ROOT/rel;p.write_text(finalize(p.read_text(),'ru',rel))
  for p in (ROOT/'pet').rglob('*.html'):
-  p.write_text(ensure_metrica(p.read_text()))
+  p.write_text(attach_consent(p.read_text(),'ru',p.relative_to(ROOT).as_posix(),analytics=False))
  ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns)
  tree=ET.parse(ROOT/'sitemap.xml');root=tree.getroot();existing={e.text for e in root.iter('{'+ns+'}loc')}
  for lang,files in [('ru',RUFILES),('en',RUFILES),('zh',ZHFILES)]:
