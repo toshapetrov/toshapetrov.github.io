@@ -230,28 +230,23 @@ def selected_chinese(rel):
  return text
 
 def build():
- for lang in ('ru','en'):
-  path=ROOT/dest(lang,MANUAL_PROJECT)
-  if path.is_file():
-   path.write_text(attach_consent(path.read_text(),lang,MANUAL_PROJECT))
- for rel in RUFILES:
-  out=ROOT/'en'/rel;out.parent.mkdir(parents=True,exist_ok=True);out.write_text(finalize(translated(rel,'en'),'en',rel))
- for rel in ZHFILES:
-  text=selected_chinese(rel) if rel in ['portfolio.html','exhibitions.html'] else translated(rel,'zh')
-  out=ROOT/'zh'/rel;out.parent.mkdir(parents=True,exist_ok=True);out.write_text(finalize(text,'zh',rel))
- for rel in RUFILES:
-  p=ROOT/rel;p.write_text(finalize(p.read_text(),'ru',rel))
+ from language_redirects import write_redirects
+ write_redirects(ROOT)
+ for rel in (*RUFILES, MANUAL_PROJECT):
+  p=ROOT/rel
+  if p.is_file():
+   p.write_text(finalize(p.read_text(),'ru',rel) if rel!=MANUAL_PROJECT
+                else attach_consent(p.read_text(),'ru',rel))
  for p in (ROOT/'pet').rglob('*.html'):
   p.write_text(attach_consent(p.read_text(),'ru',p.relative_to(ROOT).as_posix(),analytics=False))
  ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns)
  tree=ET.parse(ROOT/'sitemap.xml');root=tree.getroot();existing={e.text for e in root.iter('{'+ns+'}loc')}
- for lang,files in [('ru',RUFILES),('en',RUFILES),('zh',ZHFILES)]:
-  for rel in files:
-   address=url(lang,rel)
-   if address not in existing:ET.SubElement(ET.SubElement(root,'{'+ns+'}url'),'{'+ns+'}loc').text=address
+ for rel in RUFILES:
+  address=url('ru',rel)
+  if address not in existing:ET.SubElement(ET.SubElement(root,'{'+ns+'}url'),'{'+ns+'}loc').text=address
  tree.write(ROOT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
  from video_seo import build as build_video
  build_video(ROOT, ROOT/'videos.json')
- print('Built',len(RUFILES),'English and',len(ZHFILES),'Chinese pages; updated Russian structured data and sitemap.')
+ print('Updated Russian pages, language redirects and sitemap.')
 
 if __name__=='__main__':build()

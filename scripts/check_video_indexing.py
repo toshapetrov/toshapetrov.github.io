@@ -3,6 +3,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, urljoin
 import json, subprocess, hashlib, xml.etree.ElementTree as ET
+from language_redirects import targets as language_targets
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://toshapetrov.ru/'
 VOID=set('area base br col embed hr img input link meta param source track wbr'.split())
@@ -32,16 +33,27 @@ def snapshot():
  return {p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in ROOT.rglob('*') if p.is_file() and 'images' not in p.parts and '__pycache__' not in p.parts}
 def main():
  for p in ROOT.glob('translations/*.json'):json.loads(p.read_text())
- manifest=json.loads((ROOT/'videos.json').read_text());enabled=[x for x in manifest if x['enabled']]
+ manifest=json.loads((ROOT/'videos.json').read_text());redirects=language_targets(ROOT)
+ enabled=[x for x in manifest if x['enabled'] and x['page'] not in redirects]
+ for page,target in redirects.items():
+  html=(ROOT/page).read_text()
+  assert f'<meta http-equiv="refresh" content="0; url={target}">' in html,page
+  assert f'<link rel="canonical" href="{target}">' in html and f'<a href="{target}">' in html,page
+  assert '<script' not in html and 'hreflang=' not in html and '<video' not in html,page
  for name in ('sitemap.xml','video-sitemap.xml'):
   tree=ET.parse(ROOT/name);locs=[x.text for x in tree.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')];assert len(locs)==len(set(locs)), name
-  for loc in locs:assert (ROOT/(urlsplit(loc).path.lstrip('/')+('index.html' if urlsplit(loc).path.endswith('/') else ''))).is_file(),loc
+  for loc in locs:
+   u=urlsplit(loc);path=u.path.lstrip('/')+('index.html' if u.path.endswith('/') else '')
+   assert u.netloc=='toshapetrov.ru' and path not in redirects and (ROOT/path).is_file(),loc
  ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','v':'http://www.google.com/schemas/sitemap-video/1.1'}
  sm=ET.parse(ROOT/'video-sitemap.xml');listed=[]
  for entry in sm.findall('s:url',ns):
-  for v in entry.findall('v:video',ns):listed.append((entry.findtext('s:loc',namespaces=ns),v.findtext('v:content_loc',namespaces=ns)))
+  for v in entry.findall('v:video',ns):
+   source=v.findtext('v:content_loc',namespaces=ns)
+   if source:listed.append((entry.findtext('s:loc',namespaces=ns),source))
+   else:assert v.findtext('v:player_loc',namespaces=ns)
  assert len(listed)==len(enabled)==len(set(listed))
- watch=[e for e in enabled if '/videos/' in '/'+e['page']];assert len(watch)==12
+ watch=[e for e in enabled if '/videos/' in '/'+e['page']];assert len(watch)==4
  assets=set();links=0
  for e in watch:
   p=ROOT/e['page'];page=Check();page.feed(p.read_text());assert not page.stack
@@ -50,7 +62,7 @@ def main():
   address=BASE+e['page'];assert page.canonical==[address]
   objects=[o for s in page.schemas for o in s.get('@graph',[s]) if o.get('@type')=='VideoObject'];assert len(objects)==1
   assert objects[0]['uploadDate']=='2026-11-11'
-  source=urljoin(address,e['src']);same=[pair for pair in listed if pair[1]==source];assert len(same)==3 and all('/videos/' in pair[0] for pair in same)
+  source=urljoin(address,e['src']);same=[pair for pair in listed if pair[1]==source];assert len(same)==1 and all('/videos/' in pair[0] for pair in same)
   for link in page.links:
    u=urlsplit(urljoin(address,link))
    if u.netloc!='toshapetrov.ru':continue
@@ -66,7 +78,7 @@ def main():
   assert p.is_file(),p
   probe=subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_name,width,height','-of','json',str(p)],capture_output=True,text=True,check=True)
   streams=json.loads(probe.stdout)['streams'];assert streams and any(s.get('width',0)>0 and s.get('height',0)>0 for s in streams),p
- print('PASS: XML, JSON, 12 watch pages, HTML nesting, SEO, schemas,',links,'local links,',len(assets),'MP4/WebP assets (ffprobe).')
+ print('PASS: XML, JSON, 4 Russian watch pages, HTML nesting, SEO, schemas,',links,'local links,',len(assets),'MP4/WebP assets (ffprobe).')
  before=snapshot()
  for command in (['scripts/build_languages.py'],['scripts/video_seo.py','scan'],['scripts/video_seo.py','build']):subprocess.run(['python3']+command,cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
  after=snapshot();assert before==after, [p for p in before if before[p]!=after.get(p)]

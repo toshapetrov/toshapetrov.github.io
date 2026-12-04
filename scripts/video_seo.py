@@ -14,6 +14,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 import xml.etree.ElementTree as ET
 
+from language_redirects import targets as language_targets
+
 BASE = 'https://toshapetrov.ru/'
 SITE_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 VIDEO_NS = 'http://www.google.com/schemas/sitemap-video/1.1'
@@ -113,6 +115,7 @@ def key(item):
 
 def scan(root, manifest):
     existing = load_json(manifest)
+    redirects = language_targets(root)
     old = {key(item): item for item in existing if isinstance(item, dict)}
     owners = {resolved(i['src'], urljoin(BASE, i['page'])): i['watchPage'] for i in existing if isinstance(i, dict) and i.get('watchPage') and i.get('enabled')}
     found = []
@@ -147,7 +150,9 @@ def scan(root, manifest):
     # Keep previously reviewed items that no longer exist so they are visible for audit,
     # but disable them to prevent stale sitemap entries.
     for identity, previous in old.items():
-        if identity not in seen:
+        if identity[0] in redirects:
+            found.append(previous)
+        elif identity not in seen:
             item = dict(previous)
             item['enabled'] = False
             item['missingFromScan'] = True
@@ -199,7 +204,8 @@ def write_page(path, objects):
 
 def build(root, manifest):
     entries = load_json(manifest)
-    selected = [e for e in entries if isinstance(e, dict) and e.get('enabled') is True]
+    redirects = language_targets(root)
+    selected = [e for e in entries if isinstance(e, dict) and e.get('enabled') is True and e.get('page') not in redirects]
     owned = {resolved(e['src'], urljoin(BASE, e['page'])) for e in selected if e.get('watchPage')}
     ownership = set()
     for e in selected:

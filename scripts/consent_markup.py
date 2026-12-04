@@ -47,6 +47,8 @@ def protect_embeds(text, open_label, poster):
 
 
 def apply(text, lang, rel, analytics=True, *, com=False):
+    if '<meta http-equiv="refresh"' in text:
+        return text
     text = strip_consent(text)
     text = re.sub(r'<script\b[^>]*>.*?</script>\s*',
                   lambda m: '' if 'mc.yandex.ru/metrika/' in m[0] or 'static.cloudflareinsights.com/beacon' in m[0]

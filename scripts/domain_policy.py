@@ -6,7 +6,6 @@ NS='http://www.sitemaps.org/schemas/sitemap/0.9'
 
 def apply(root):
  root=Path(root);com=(root/'CNAME').read_text().strip()=='toshapetrov.com'
- own='https://toshapetrov.com' if com else 'https://toshapetrov.ru'
  pages={}
  for p in root.rglob('*.html'):
   if any(part.startswith('.') for part in p.relative_to(root).parts):continue
@@ -21,6 +20,7 @@ def apply(root):
   return ('https://toshapetrov.ru/' if lang=='ru' else 'https://toshapetrov.com/'+('zh/' if lang=='zh' else ''))+suffix
  for (lang,rel),p in pages.items():
   s=p.read_text();canon=preferred(lang,rel)
+  if '<meta http-equiv="refresh"' in s:continue
   old=re.search(r'<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"',s)[1]
   s=re.sub(r'(<link\b[^>]*rel="canonical"[^>]*href=")[^"]+',lambda m:m[1]+canon,s)
   s=re.sub(r'<link\b[^>]*rel="alternate"[^>]*hreflang="[^"]+"[^>]*>\s*','',s)
@@ -49,22 +49,37 @@ def apply(root):
    return '<script type="application/ld+json">'+json.dumps(walk(data),ensure_ascii=False,separators=(',',':'))+'</script>'
   s=re.sub(r'<script type="application/ld\+json">(.*?)</script>',ld,s,flags=re.S)
   p.write_text(s)
+ refresh_sitemaps(root)
+ print('Applied domain policy:',root)
+
+def refresh_sitemaps(root):
  # Each sitemap lists only canonical pages hosted on this domain.
+ own='https://'+(root/'CNAME').read_text().strip()
  for name in ('sitemap.xml','video-sitemap.xml'):
   p=root/name;tree=ET.parse(p);doc=tree.getroot()
+  seen=set()
   for row in list(doc):
    loc=row.find('{'+NS+'}loc')
    if loc is None:continue
    u=urlsplit(loc.text);path=u.path.lstrip('/') or 'index.html'
    if path.endswith('/'):path+='index.html'
    file=root/path
-   if not file.exists():continue
+   if not file.is_file():
+    doc.remove(row)
+    continue
    s=file.read_text();m=re.search(r'<link\b[^>]*rel="canonical"[^>]*href="([^"]+)',s)
-   if m and urlsplit(m[1]).netloc!=urlsplit(own).netloc:doc.remove(row)
-   elif m:loc.text=m[1]
+   if not m or '<meta http-equiv="refresh"' in s or m[1]!=loc.text or not loc.text.startswith(own+'/') or loc.text in seen:
+    doc.remove(row)
+   else:
+    seen.add(loc.text)
+  if name=='sitemap.xml' and own=='https://toshapetrov.com':
+   for path in ('privacy.html','zh/privacy.html'):
+    address=own+'/'+path
+    page=root/path
+    if address not in seen and page.is_file() and f'rel="canonical" href="{address}"' in page.read_text():
+     ET.SubElement(ET.SubElement(doc,'{'+NS+'}url'),'{'+NS+'}loc').text=address
   ET.register_namespace('',NS);ET.register_namespace('video','http://www.google.com/schemas/sitemap-video/1.1')
   tree.write(p,encoding='utf-8',xml_declaration=True)
- print('Applied domain policy:',root)
 
 if __name__=='__main__':
  import sys
