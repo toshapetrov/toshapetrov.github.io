@@ -182,6 +182,14 @@ def clean_source(text):
 def translated(rel,lang):
  parser=Translate(rel,lang);parser.feed(clean_source((ROOT/rel).read_text()))
  text=''.join(parser.out)
+ if rel=='links.html':
+  home='https://toshapetrov.com/'+('zh/' if lang=='zh' else '')
+  text=re.sub(r'(<li><a href=")https://toshapetrov\.ru/(?=(?:exhibitions\.html)?">)',
+              lambda m:m[1]+home,text)
+  text=text.replace('<span class="link-detail">toshapetrov.ru</span>',
+                    '<span class="link-detail">'+home[len('https://'):].rstrip('/')+'</span>')
+  text=text.replace('<p class="name-en" lang="en">Tosha Petrov</p>',
+                    '<p class="name-en" lang="ru">Тоша Петров</p>')
  if lang=='zh':text=text.replace('>媒体报道</a>','>媒体报道（英文）</a>')
  return text
 

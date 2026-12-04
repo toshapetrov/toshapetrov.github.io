@@ -102,6 +102,8 @@ def add_privacy_link(text, privacy, privacy_title, rel):
         text = re.sub(r'(<footer[^>]*>(?:(?!</footer>).)*?)(<nav class="language-nav".*?</nav>)',
                       lambda m: m[1] + '<div class="footer-row">' + FOOTER_NAME + m[2] + '</div>',
                       text, count=1, flags=re.S)
+    if rel == 'links.html':
+        text = text.replace('<div class="footer-row">' + FOOTER_NAME, '<div class="footer-row">', 1)
     return re.sub(r'(<div class="footer-row">.*?)(<nav class="language-nav")',
                   lambda m: m[1] + link + m[2], text, count=1, flags=re.S)
 
