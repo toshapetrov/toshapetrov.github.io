@@ -1,0 +1,962 @@
+{
+  "images/bakst-2026/bakst-preview.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 196768,
+      "source_sha256": "fd93b066be568490d3ee2bb013b21d175dfb9bb106581ffe6dae95d0a8d83760",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 29100,
+        "file": "images/responsive/bakst-2026/bakst-preview.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 63486,
+        "file": "images/responsive/bakst-2026/bakst-preview.jpg-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/bakst-2026/generation.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 90990,
+      "source_sha256": "ea2e0ef41e9151db7070c091679bac9bf1e67c3437d3a38b0771cb4e5c2caaf5",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 26206,
+        "file": "images/responsive/bakst-2026/generation.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 43758,
+        "file": "images/responsive/bakst-2026/generation.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 67482,
+        "file": "images/responsive/bakst-2026/generation.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/bakst-2026/process.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 195472,
+      "source_sha256": "fd122a0c01f808d90b16fc1bafa62cc4d5ec53515dd12ff305017901cc9a729a",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 30980,
+        "file": "images/responsive/bakst-2026/process.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 59998,
+        "file": "images/responsive/bakst-2026/process.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 105054,
+        "file": "images/responsive/bakst-2026/process.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/bakst-2026/workspace.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 281434,
+      "source_sha256": "8f972dbf1c35746196131bc3b76e8f900d8808f164ce838fbaa45db0111dab27",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 69332,
+        "file": "images/responsive/bakst-2026/workspace.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 143932,
+        "file": "images/responsive/bakst-2026/workspace.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 262318,
+        "file": "images/responsive/bakst-2026/workspace.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-01.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 77072,
+      "source_sha256": "e5a985df9bd484ffba3662cefe0d85c61280fee96141a0639394880b65b07960",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 17796,
+        "file": "images/responsive/festival-nur-2025/photo-01.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 32118,
+        "file": "images/responsive/festival-nur-2025/photo-01.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 51718,
+        "file": "images/responsive/festival-nur-2025/photo-01.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-02.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 34832,
+      "source_sha256": "5b0b7229b80cde7979090318c9607fd98da1ff82f198ac5232de6035c7574136",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 7600,
+        "file": "images/responsive/festival-nur-2025/photo-02.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 13470,
+        "file": "images/responsive/festival-nur-2025/photo-02.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 23106,
+        "file": "images/responsive/festival-nur-2025/photo-02.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-03.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 159334,
+      "source_sha256": "6a2dc71a0448439167c941cffd32f671cce868b4dadb9404dd09ee1263611bbc",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 26650,
+        "file": "images/responsive/festival-nur-2025/photo-03.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 55102,
+        "file": "images/responsive/festival-nur-2025/photo-03.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 98520,
+        "file": "images/responsive/festival-nur-2025/photo-03.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-04.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 141790,
+      "source_sha256": "d97321688a7fde0b2ca634bbf27785a745f2a9815a49d128efcacaad92f941bc",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 27298,
+        "file": "images/responsive/festival-nur-2025/photo-04.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 54110,
+        "file": "images/responsive/festival-nur-2025/photo-04.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 90632,
+        "file": "images/responsive/festival-nur-2025/photo-04.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-05.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 186966,
+      "source_sha256": "224e02a8e45da31d82795a1a91ed6d08e920987f008c05ef2388f7914b50b165",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 35122,
+        "file": "images/responsive/festival-nur-2025/photo-05.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 70036,
+        "file": "images/responsive/festival-nur-2025/photo-05.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 119848,
+        "file": "images/responsive/festival-nur-2025/photo-05.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-06.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 160566,
+      "source_sha256": "6c16561caa5eef48db464d57c1cc5c8681c1a0a0efab0e010c92aa527b373f13",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 31130,
+        "file": "images/responsive/festival-nur-2025/photo-06.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 60440,
+        "file": "images/responsive/festival-nur-2025/photo-06.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 103684,
+        "file": "images/responsive/festival-nur-2025/photo-06.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-07.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 147002,
+      "source_sha256": "1b5c5dc532466752ef1d31d3833ff31eed0df3bc86a69b3a89d22b205455fd40",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 29800,
+        "file": "images/responsive/festival-nur-2025/photo-07.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 57496,
+        "file": "images/responsive/festival-nur-2025/photo-07.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 96618,
+        "file": "images/responsive/festival-nur-2025/photo-07.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-08.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 116492,
+      "source_sha256": "9f271af2022cdff71014e77b816a89cce50f457fcfa894bcb4b8ac4c016d0d90",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 39114,
+        "file": "images/responsive/festival-nur-2025/photo-08.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 70016,
+        "file": "images/responsive/festival-nur-2025/photo-08.webp-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-09.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 152108,
+      "source_sha256": "37842a69155076085c4e7caab97a7598264f468fa3c888bc19ebcbe82d1402a8",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 46632,
+        "file": "images/responsive/festival-nur-2025/photo-09.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 84554,
+        "file": "images/responsive/festival-nur-2025/photo-09.webp-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-10.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 120806,
+      "source_sha256": "d9eb990ba5f60ea5c93b05cba699c4b517dcf779e8effef304a32579a0e343f6",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 23050,
+        "file": "images/responsive/festival-nur-2025/photo-10.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 41432,
+        "file": "images/responsive/festival-nur-2025/photo-10.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 68846,
+        "file": "images/responsive/festival-nur-2025/photo-10.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/festival-nur-2025/photo-11.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 78406,
+      "source_sha256": "6199efecd140a75b89f22e8dccae462c7b7939e9fe4e5caad156c2a16ed22713",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 14584,
+        "file": "images/responsive/festival-nur-2025/photo-11.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 26036,
+        "file": "images/responsive/festival-nur-2025/photo-11.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 44114,
+        "file": "images/responsive/festival-nur-2025/photo-11.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/lenovo-2024/photo-01.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 42802,
+      "source_sha256": "46ce87e4874aa6b7b9854c8efdb9d09f3533f1d2cdcefe8a579cda63e7aaea89",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 9884,
+        "file": "images/responsive/lenovo-2024/photo-01.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 17108,
+        "file": "images/responsive/lenovo-2024/photo-01.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 28680,
+        "file": "images/responsive/lenovo-2024/photo-01.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/meoldica-gazgolder-2025/photo-03.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 172538,
+      "source_sha256": "ded15ea9a1a013b0a67075459069afe877a72552802a4856827d9bd3f2f1b105",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 36234,
+        "file": "images/responsive/meoldica-gazgolder-2025/photo-03.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 68214,
+        "file": "images/responsive/meoldica-gazgolder-2025/photo-03.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 112908,
+        "file": "images/responsive/meoldica-gazgolder-2025/photo-03.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/narspi-2024/photo-03.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 267148,
+      "source_sha256": "2e81469b6199d5ff31a1c9bc509a06f91d9c088de9b6326b0031b9107d9d6e14",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 26088,
+        "file": "images/responsive/narspi-2024/photo-03.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 62236,
+        "file": "images/responsive/narspi-2024/photo-03.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 132272,
+        "file": "images/responsive/narspi-2024/photo-03.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/obrazy-pamyati-2025/photo-01.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 81266,
+      "source_sha256": "4933175acaa77528605efa9613dfaf6d8d6acc1fa36f39e1900f557b0b6303c6",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 22406,
+        "file": "images/responsive/obrazy-pamyati-2025/photo-01.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 41966,
+        "file": "images/responsive/obrazy-pamyati-2025/photo-01.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 69922,
+        "file": "images/responsive/obrazy-pamyati-2025/photo-01.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/okno-v-pamyat-2026/artwork-still.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 51790,
+      "source_sha256": "c06f33717724d2515dba18fc3731a9e0f2055d7ddd273a1bd66f08a57a207dab",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 16574,
+        "file": "images/responsive/okno-v-pamyat-2026/artwork-still.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 30124,
+        "file": "images/responsive/okno-v-pamyat-2026/artwork-still.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 49696,
+        "file": "images/responsive/okno-v-pamyat-2026/artwork-still.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/performans-muhi-2026/n1.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 351010,
+      "source_sha256": "5a0bf912b47a7c613ec20031a2e5e13d55e7cd03561e3e63340907de2db13f0c",
+      "widths": [
+        480,
+        700,
+        768
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 91482,
+        "file": "images/responsive/performans-muhi-2026/n1.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 164398,
+        "file": "images/responsive/performans-muhi-2026/n1.jpg-700w.webp",
+        "width": 700
+      },
+      {
+        "bytes": 236324,
+        "file": "images/responsive/performans-muhi-2026/n1.jpg-768w.webp",
+        "width": 768
+      }
+    ]
+  },
+  "images/performans-muhi-2026/n10.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 291558,
+      "source_sha256": "05a4ef98756c8ca59d23f68d61ba0b6d38a7ee91c08d3e033037a839a77b4074",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 36948,
+        "file": "images/responsive/performans-muhi-2026/n10.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 77054,
+        "file": "images/responsive/performans-muhi-2026/n10.jpg-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/performans-muhi-2026/n11.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 167533,
+      "source_sha256": "73a830ba58d28be189ce454e90309cbc7ae7ede1bfbacfe0723b06e4b0aa91e5",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 10050,
+        "file": "images/responsive/performans-muhi-2026/n11.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 23016,
+        "file": "images/responsive/performans-muhi-2026/n11.jpg-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/performans-muhi-2026/n2.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 318505,
+      "source_sha256": "be31b29a33b54aaa4def0902083191b8824d33fe822dbf22c2c06b8e9e99092a",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 49614,
+        "file": "images/responsive/performans-muhi-2026/n2.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 96006,
+        "file": "images/responsive/performans-muhi-2026/n2.jpg-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/performans-muhi-2026/n3.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 356573,
+      "source_sha256": "3b8c8bbc83d36af9de093c8699bb521514fc5833998b7f0944c3874765cea2ae",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 55382,
+        "file": "images/responsive/performans-muhi-2026/n3.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 112150,
+        "file": "images/responsive/performans-muhi-2026/n3.jpg-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/performans-muhi-2026/n4.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 318847,
+      "source_sha256": "086a808a2124db86fd55a1edfcb174c5c54d8f2066cda07846cc41f385ff9d82",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 40240,
+        "file": "images/responsive/performans-muhi-2026/n4.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 86756,
+        "file": "images/responsive/performans-muhi-2026/n4.jpg-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/performans-muhi-2026/n5.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 241285,
+      "source_sha256": "d975e83da8529705a9c06c8bcdff7a7754679ef92818f1c462ff5015719c4eaf",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 26014,
+        "file": "images/responsive/performans-muhi-2026/n5.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 52324,
+        "file": "images/responsive/performans-muhi-2026/n5.jpg-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/performans-muhi-2026/n6.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 201782,
+      "source_sha256": "15aa74f49b1dfca16f257fce15351033c03cc81b162ee43194d3dec082700cc8",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 32590,
+        "file": "images/responsive/performans-muhi-2026/n6.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 63608,
+        "file": "images/responsive/performans-muhi-2026/n6.jpg-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/performans-muhi-2026/n7.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 214775,
+      "source_sha256": "acda6af6e270e1c971fa83b314dd92f8b105b831b3e143a4653b7828e637b9da",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 21274,
+        "file": "images/responsive/performans-muhi-2026/n7.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 42796,
+        "file": "images/responsive/performans-muhi-2026/n7.jpg-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/performans-muhi-2026/n9.jpg": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 285462,
+      "source_sha256": "e4136e75f623d9dc719ec4a2d06d90de6ab377244ef22494671f074c3aed28e3",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 35784,
+        "file": "images/responsive/performans-muhi-2026/n9.jpg-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 73846,
+        "file": "images/responsive/performans-muhi-2026/n9.jpg-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/potok-2025/photo-01.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 117922,
+      "source_sha256": "b37ede1970063c5955923f0ff8c5fc5d4f3a196fe9d331014efafcae1adacb7f",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 34938,
+        "file": "images/responsive/potok-2025/photo-01.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 66332,
+        "file": "images/responsive/potok-2025/photo-01.webp-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/u-reki-dva-berega-2026/photo-01.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 568288,
+      "source_sha256": "178e2c9b39866f0f152005661e0eae34671e5c0377fbc2382370d372b51ddf23",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 54212,
+        "file": "images/responsive/u-reki-dva-berega-2026/photo-01.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 132482,
+        "file": "images/responsive/u-reki-dva-berega-2026/photo-01.webp-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/u-reki-dva-berega-2026/photo-02.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 628800,
+      "source_sha256": "23393641d85287acfacc5c768be11d14379e65a127ac74b1e0db9b6f1edf762e",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 58888,
+        "file": "images/responsive/u-reki-dva-berega-2026/photo-02.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 161898,
+        "file": "images/responsive/u-reki-dva-berega-2026/photo-02.webp-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/u-reki-dva-berega-2026/photo-03.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 395524,
+      "source_sha256": "cbcf6bf4dfcff52610c9a9722b2be99991f882192ff68b2754dfcfc409dd3cc7",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 21834,
+        "file": "images/responsive/u-reki-dva-berega-2026/photo-03.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 44608,
+        "file": "images/responsive/u-reki-dva-berega-2026/photo-03.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 88522,
+        "file": "images/responsive/u-reki-dva-berega-2026/photo-03.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/u-reki-dva-berega-2026/photo-04.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 85,
+      "source_bytes": 554162,
+      "source_sha256": "7f437199a7030a3e1da51d529ec9a002d7edcfc5c39b5e2c2c21ab1c3ddbabac",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 23150,
+        "file": "images/responsive/u-reki-dva-berega-2026/photo-04.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 57986,
+        "file": "images/responsive/u-reki-dva-berega-2026/photo-04.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 170634,
+        "file": "images/responsive/u-reki-dva-berega-2026/photo-04.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  }
+}

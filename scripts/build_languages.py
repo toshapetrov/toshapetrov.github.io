@@ -83,6 +83,10 @@ class Translate(HTMLParser):
    target=posixpath.normpath(posixpath.join(posixpath.dirname(self.rel),unquote(u.path))) if not u.path.startswith('/') else u.path.lstrip('/')
    if target in RUFILES or target == MANUAL_PROJECT:target=(self.lang if self.lang=='en' or target in ZHFILES else 'en')+'/'+target
    a[key]=urlunsplit(('','',posixpath.relpath(target,posixpath.dirname(self.lang+'/'+self.rel)),u.query,u.fragment))
+  if tag=='img' and 'images/responsive/' in a.get('srcset',''):
+   # Language output is one folder deeper than the original Russian page.
+   a['srcset']=', '.join(candidate if candidate.startswith('/') else '../'+candidate
+                         for candidate in a['srcset'].split(', '))
   for key in ['alt','aria-label','title','data-project-title','data-video-title']:
    if key in a and a[key] and re.search('[А-Яа-яЁё]',a[key]):
     k=normalize(a[key])
@@ -247,6 +251,8 @@ def build():
  tree.write(ROOT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
  from video_seo import build as build_video
  build_video(ROOT, ROOT/'videos.json')
+ from responsive_media import build as build_responsive_media
+ build_responsive_media(ROOT)
  print('Updated Russian pages, language redirects and sitemap.')
 
 if __name__=='__main__':build()

@@ -83,4 +83,7 @@ def refresh_sitemaps(root):
 
 if __name__=='__main__':
  import sys
- apply(Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parent.parent)
+ root=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parent.parent
+ apply(root)
+ from responsive_media import build as build_responsive_media
+ build_responsive_media(root)
