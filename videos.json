@@ -1223,17 +1223,18 @@
     "watchPage": "zh/videos/vse-patsany-popadayut-v-ray.html"
   },
   {
-    "enabled": false,
-    "draft": true,
+    "enabled": true,
+    "draft": false,
     "page": "exhibitions/defile-v-kostyumah-lva-baksta-2026.html",
     "src": "../images/bakst-2026/bakst-portfolio-web.mp4",
     "poster": "../images/bakst-2026/bakst-portfolio-poster.webp",
     "name": "Дефиле в костюмах Льва Бакста — видеодокументация инсталляции",
     "description": "Видеодокументация инсталляции «Дефиле» на выставке «Лев Бакст» в Третьяковской галерее.",
-    "uploadDate": "",
+    "uploadDate": "2026-12-06",
     "duration": "PT1M44.7S",
     "inLanguage": "ru",
     "schemaId": "video-portfolio",
-    "backgroundHint": false
+    "backgroundHint": false,
+    "sitemapDuration": 105
   }
 ]

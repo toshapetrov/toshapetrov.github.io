@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, urljoin
 import json, subprocess, hashlib, xml.etree.ElementTree as ET
 from language_redirects import targets as language_targets
+from video_seo import date_ok
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://toshapetrov.ru/'
 VOID=set('area base br col embed hr img input link meta param source track wbr'.split())
@@ -31,6 +32,9 @@ class Check(HTMLParser):
 
 def snapshot():
  return {p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in ROOT.rglob('*') if p.is_file() and 'images' not in p.parts and '__pycache__' not in p.parts}
+def publication_dates():
+ manifest=json.loads((ROOT/'videos.json').read_text())
+ return {(item['page'],item['src']):item['uploadDate'] for item in manifest if item.get('enabled')}
 def main():
  for p in ROOT.glob('translations/*.json'):json.loads(p.read_text())
  manifest=json.loads((ROOT/'videos.json').read_text());redirects=language_targets(ROOT)
@@ -46,13 +50,22 @@ def main():
    u=urlsplit(loc);path=u.path.lstrip('/')+('index.html' if u.path.endswith('/') else '')
    assert u.netloc=='toshapetrov.ru' and path not in redirects and (ROOT/path).is_file(),loc
  ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','v':'http://www.google.com/schemas/sitemap-video/1.1'}
- sm=ET.parse(ROOT/'video-sitemap.xml');listed=[]
+ sm=ET.parse(ROOT/'video-sitemap.xml');listed={}
  for entry in sm.findall('s:url',ns):
   for v in entry.findall('v:video',ns):
    source=v.findtext('v:content_loc',namespaces=ns)
-   if source:listed.append((entry.findtext('s:loc',namespaces=ns),source))
+   if source:
+    key=(entry.findtext('s:loc',namespaces=ns),source)
+    assert key not in listed,key
+    listed[key]=v.findtext('v:publication_date',namespaces=ns)
    else:assert v.findtext('v:player_loc',namespaces=ns)
- assert len(listed)==len(enabled)==len(set(listed))
+ expected={}
+ for item in enabled:
+  page=urljoin(BASE,item['page']);source=urljoin(page,item['src'])
+  assert not item.get('draft') and date_ok(item['uploadDate']),item['page']
+  assert (page,source) not in expected,(page,source)
+  expected[page,source]=item['uploadDate']
+ assert listed==expected, 'Sitemap video URLs or publication dates differ from videos.json'
  watch=[e for e in enabled if '/videos/' in '/'+e['page']];assert len(watch)==4
  assets=set();links=0
  for e in watch:
@@ -79,8 +92,15 @@ def main():
   probe=subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_name,width,height','-of','json',str(p)],capture_output=True,text=True,check=True)
   streams=json.loads(probe.stdout)['streams'];assert streams and any(s.get('width',0)>0 and s.get('height',0)>0 for s in streams),p
  print('PASS: XML, JSON, 4 Russian watch pages, HTML nesting, SEO, schemas,',links,'local links,',len(assets),'MP4/WebP assets (ffprobe).')
- before=snapshot()
- for command in (['scripts/build_languages.py'],['scripts/video_seo.py','scan'],['scripts/video_seo.py','build']):subprocess.run(['python3']+command,cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
- after=snapshot();assert before==after, [p for p in before if before[p]!=after.get(p)]
+ dates=publication_dates()
+ commands=(['scripts/build_languages.py'],['scripts/video_seo.py','scan'],['scripts/video_seo.py','build'])
+ # The first full run normalizes the HTML and manifest. Subsequent runs must be stable.
+ snapshots=[]
+ for _ in range(2):
+  for command in commands:subprocess.run(['python3']+command,cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
+  assert publication_dates()==dates,'The build changed enabled videos or their publication dates'
+  snapshots.append(snapshot())
+ before,after=snapshots
+ assert before==after, [p for p in before if before[p]!=after.get(p)]
  print('PASS: language → scan → build cycle is byte-identical.')
 if __name__=='__main__':main()

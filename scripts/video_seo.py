@@ -165,14 +165,15 @@ def scan(root, manifest):
     print('BackgroundHint=true suggests decorative autoplay video; review before enabling.')
     print('Retained previous manual edits and enabled flags on repeated scan.')
 
-def validate(item, root, *, published=True):
-    required = ('page', 'src', 'poster', 'name', 'description')
-    if published:
-        required += ('uploadDate',)
+def validate(item, root):
+    required = ('page', 'src', 'poster', 'name', 'description', 'uploadDate')
     missing = [field for field in required if not isinstance(item.get(field), str) or not item[field].strip()]
     if missing: raise ValueError('{}: missing {}'.format(item.get('page', '?'), ', '.join(missing)))
-    if published and not date_ok(item['uploadDate']):
+    if not date_ok(item['uploadDate']):
         raise ValueError('{}: uploadDate must be a real ISO-8601 date (date only or datetime with timezone)'.format(item['page']))
+    duration = item.get('sitemapDuration')
+    if 'sitemapDuration' in item and (type(duration) is not int or not 1 <= duration <= 28800):
+        raise ValueError('{}: sitemapDuration must be a whole number of seconds from 1 to 28800'.format(item['page']))
     path = (root / item['page']).resolve()
     try: path.relative_to(root.resolve())
     except ValueError: raise ValueError('Unsafe page path: {}'.format(item['page']))
@@ -210,6 +211,9 @@ def build(root, manifest):
     entries = load_json(manifest)
     redirects = language_targets(root)
     selected = [e for e in entries if isinstance(e, dict) and e.get('enabled') is True and e.get('page') not in redirects]
+    for item in selected:
+        if item.get('draft') is True:
+            raise ValueError('{}: set draft=false before enabling video SEO'.format(item['page']))
     owned = {resolved(e['src'], urljoin(BASE, e['page'])) for e in selected if e.get('watchPage')}
     ownership = set()
     for e in selected:
@@ -224,23 +228,16 @@ def build(root, manifest):
     groups = {}
     sitemap_entries = {}
     # Validate all entries before touching any files.
-    drafts = [e for e in entries if isinstance(e, dict) and e.get('draft') is True
-              and e.get('enabled') is not True and not e.get('missingFromScan')
-              and e.get('page') not in redirects]
-    for item in selected + drafts:
-        published = item.get('enabled') is True
-        path, page_url, source, poster = validate(item, root, published=published)
+    for item in selected:
+        path, page_url, source, poster = validate(item, root)
         identity = (page_url, source)
         if identity in sitemap_entries: raise ValueError('Duplicate entry: {}'.format(identity))
-        if published:
-            sitemap_entries[identity] = (item, page_url, source, poster)
+        sitemap_entries[identity] = (item, page_url, source, poster)
         obj = {
             '@type': 'VideoObject', 'url': page_url, 'mainEntityOfPage': page_url, '@id': page_url + '#video-' + str(len(groups.get(path, [])) + 1),
             'name': item['name'], 'description': item['description'], 'thumbnailUrl': poster,
-            'contentUrl': source,
+            'contentUrl': source, 'uploadDate': item['uploadDate'],
         }
-        if published:
-            obj['uploadDate'] = item['uploadDate']
         if item.get('schemaId'):
             obj['@id'] = page_url + '#' + item['schemaId']
         if item.get('inLanguage'):
@@ -263,8 +260,12 @@ def build(root, manifest):
         ET.SubElement(url, '{{{}}}loc'.format(SITE_NS)).text = page_url
         for item, source, poster in videos:
             video = ET.SubElement(url, '{{{}}}video'.format(VIDEO_NS))
-            for tag, val in [('thumbnail_loc', poster), ('title', item['name']),
-                             ('description', item['description']), ('content_loc', source), ('publication_date', item['uploadDate'])]:
+            fields = [('thumbnail_loc', poster), ('title', item['name']),
+                      ('description', item['description']), ('content_loc', source)]
+            if 'sitemapDuration' in item:
+                fields.append(('duration', str(item['sitemapDuration'])))
+            fields.append(('publication_date', item['uploadDate']))
+            for tag, val in fields:
                 ET.SubElement(video, '{{{}}}{}'.format(VIDEO_NS, tag)).text = val
     out = root / 'video-sitemap.xml'
     # Keep manually registered iframe videos as long as their player is still embedded.
