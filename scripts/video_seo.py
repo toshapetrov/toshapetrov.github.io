@@ -21,6 +21,10 @@ SITE_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 VIDEO_NS = 'http://www.google.com/schemas/sitemap-video/1.1'
 BEGIN = '<!-- BEGIN GENERATED VIDEO SEO -->'
 END = '<!-- END GENERATED VIDEO SEO -->'
+LEGACY_WATCH_PAGES = {
+    'videos/katarsis.html', 'videos/osoznanie.html',
+    'videos/v-potoke.html', 'videos/vse-patsany-popadayut-v-ray.html',
+}
 ET.register_namespace('', SITE_NS)
 ET.register_namespace('video', VIDEO_NS)
 
@@ -94,11 +98,24 @@ def valid_http(value):
     return u.scheme in ('http', 'https') and bool(u.netloc)
 
 def date_ok(value):
-    if not isinstance(value, str) or not value.strip(): return False
+    if not isinstance(value, str) or not re.fullmatch(
+        r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?'
+        r'(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])', value
+    ):
+        return False
     try:
-        dt = datetime.fromisoformat(value.replace('Z', '+00:00'))
-        return bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}', value)) or dt.tzinfo is not None
-    except (ValueError, TypeError): return False
+        datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except ValueError:
+        return False
+    return True
+
+def publication_date_ok(item):
+    value = item.get('uploadDate')
+    return date_ok(value) or (
+        value == '2026-11-11'
+        and item.get('page') in LEGACY_WATCH_PAGES
+        and item.get('watchPage') == item['page']
+    )
 
 def load_json(path):
     if not path.exists(): return []
@@ -169,8 +186,8 @@ def validate(item, root):
     required = ('page', 'src', 'poster', 'name', 'description', 'uploadDate')
     missing = [field for field in required if not isinstance(item.get(field), str) or not item[field].strip()]
     if missing: raise ValueError('{}: missing {}'.format(item.get('page', '?'), ', '.join(missing)))
-    if not date_ok(item['uploadDate']):
-        raise ValueError('{}: uploadDate must be a real ISO-8601 date (date only or datetime with timezone)'.format(item['page']))
+    if not publication_date_ok(item):
+        raise ValueError('{}: uploadDate requires an ISO 8601 date and time with a timezone'.format(item['page']))
     duration = item.get('sitemapDuration')
     if 'sitemapDuration' in item and (type(duration) is not int or not 1 <= duration <= 28800):
         raise ValueError('{}: sitemapDuration must be a whole number of seconds from 1 to 28800'.format(item['page']))

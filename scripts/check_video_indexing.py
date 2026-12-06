@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, urljoin
 import json, subprocess, hashlib, xml.etree.ElementTree as ET
 from language_redirects import targets as language_targets
-from video_seo import date_ok
+from video_seo import publication_date_ok
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://toshapetrov.ru/'
 VOID=set('area base br col embed hr img input link meta param source track wbr'.split())
@@ -62,7 +62,7 @@ def main():
  expected={}
  for item in enabled:
   page=urljoin(BASE,item['page']);source=urljoin(page,item['src'])
-  assert not item.get('draft') and date_ok(item['uploadDate']),item['page']
+  assert not item.get('draft') and publication_date_ok(item),item['page']
   assert (page,source) not in expected,(page,source)
   expected[page,source]=item['uploadDate']
  assert listed==expected, 'Sitemap video URLs or publication dates differ from videos.json'
@@ -74,7 +74,7 @@ def main():
   assert len(page.ids)==len(set(page.ids))
   address=BASE+e['page'];assert page.canonical==[address]
   objects=[o for s in page.schemas for o in s.get('@graph',[s]) if o.get('@type')=='VideoObject'];assert len(objects)==1
-  assert objects[0]['uploadDate']=='2026-11-11'
+  assert objects[0]['uploadDate']==e['uploadDate']
   source=urljoin(address,e['src']);same=[pair for pair in listed if pair[1]==source];assert len(same)==1 and all('/videos/' in pair[0] for pair in same)
   for link in page.links:
    u=urlsplit(urljoin(address,link))
