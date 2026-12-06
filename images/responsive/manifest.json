@@ -27,8 +27,8 @@
     "fingerprint": {
       "encoding_version": 1,
       "quality": 90,
-      "source_bytes": 90990,
-      "source_sha256": "ea2e0ef41e9151db7070c091679bac9bf1e67c3437d3a38b0771cb4e5c2caaf5",
+      "source_bytes": 266754,
+      "source_sha256": "567cc1f33bfd5589bcf094f2656a13d50556365c8abb8f7b990c73852ecf3151",
       "widths": [
         480,
         780,
@@ -37,18 +37,72 @@
     },
     "variants": [
       {
-        "bytes": 26206,
+        "bytes": 31864,
         "file": "images/responsive/bakst-2026/generation.webp-480w.webp",
         "width": 480
       },
       {
-        "bytes": 43758,
+        "bytes": 62938,
         "file": "images/responsive/bakst-2026/generation.webp-780w.webp",
         "width": 780
       },
       {
-        "bytes": 67482,
+        "bytes": 120222,
         "file": "images/responsive/bakst-2026/generation.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/bakst-2026/installation-orange.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 258746,
+      "source_sha256": "8c3de1c382f7cebbde0755f5afcf0641cb608917d76c30c25d21aa0907814ee8",
+      "widths": [
+        480,
+        780
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 80498,
+        "file": "images/responsive/bakst-2026/installation-orange.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 159808,
+        "file": "images/responsive/bakst-2026/installation-orange.webp-780w.webp",
+        "width": 780
+      }
+    ]
+  },
+  "images/bakst-2026/process-red.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 894526,
+      "source_sha256": "0d6038e3f5aa355b817a1113ca2230ad86a347e7956a1869ce4a00c1fdc22272",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 49460,
+        "file": "images/responsive/bakst-2026/process-red.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 104710,
+        "file": "images/responsive/bakst-2026/process-red.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 206900,
+        "file": "images/responsive/bakst-2026/process-red.webp-1200w.webp",
         "width": 1200
       }
     ]
@@ -57,8 +111,8 @@
     "fingerprint": {
       "encoding_version": 1,
       "quality": 90,
-      "source_bytes": 195472,
-      "source_sha256": "fd122a0c01f808d90b16fc1bafa62cc4d5ec53515dd12ff305017901cc9a729a",
+      "source_bytes": 496316,
+      "source_sha256": "ae42aeea2ee82c896486d11467f59a068fe97cc5004cf03669d9c13913234ffd",
       "widths": [
         480,
         780,
@@ -67,18 +121,198 @@
     },
     "variants": [
       {
-        "bytes": 30980,
+        "bytes": 31278,
         "file": "images/responsive/bakst-2026/process.webp-480w.webp",
         "width": 480
       },
       {
-        "bytes": 59998,
+        "bytes": 62312,
         "file": "images/responsive/bakst-2026/process.webp-780w.webp",
         "width": 780
       },
       {
-        "bytes": 105054,
+        "bytes": 114592,
         "file": "images/responsive/bakst-2026/process.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/bakst-2026/resolve-green.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 476146,
+      "source_sha256": "f8a6a5facef9d70d6e466b9025a8b066d89bb4b4bcc48c04f622fa0fcc2283c3",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 23560,
+        "file": "images/responsive/bakst-2026/resolve-green.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 48134,
+        "file": "images/responsive/bakst-2026/resolve-green.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 87786,
+        "file": "images/responsive/bakst-2026/resolve-green.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/bakst-2026/resolve-red.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 503736,
+      "source_sha256": "9862ac7ff388480befe809e3fb8783a761f5e7bdd710a7d23789eb340ee111bb",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 38196,
+        "file": "images/responsive/bakst-2026/resolve-red.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 81604,
+        "file": "images/responsive/bakst-2026/resolve-red.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 147370,
+        "file": "images/responsive/bakst-2026/resolve-red.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/bakst-2026/workspace-embroidery.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 994988,
+      "source_sha256": "47f7962304c322638f22f294a258402cde46a285af76c8b1f725bdd1c9c40640",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 61196,
+        "file": "images/responsive/bakst-2026/workspace-embroidery.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 141818,
+        "file": "images/responsive/bakst-2026/workspace-embroidery.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 301906,
+        "file": "images/responsive/bakst-2026/workspace-embroidery.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/bakst-2026/workspace-gold.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 868020,
+      "source_sha256": "610f7f977ced20e47f7a7a7657c050c147768f379d2ab59061b01dc315149023",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 55784,
+        "file": "images/responsive/bakst-2026/workspace-gold.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 124254,
+        "file": "images/responsive/bakst-2026/workspace-gold.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 254704,
+        "file": "images/responsive/bakst-2026/workspace-gold.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/bakst-2026/workspace-green.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 681006,
+      "source_sha256": "8c4a5afb54cec0720fab10c8f18df8f5da9ae816ab261a2f7d3d39ae6cab004e",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 52420,
+        "file": "images/responsive/bakst-2026/workspace-green.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 112696,
+        "file": "images/responsive/bakst-2026/workspace-green.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 213502,
+        "file": "images/responsive/bakst-2026/workspace-green.webp-1200w.webp",
+        "width": 1200
+      }
+    ]
+  },
+  "images/bakst-2026/workspace-red.webp": {
+    "fingerprint": {
+      "encoding_version": 1,
+      "quality": 90,
+      "source_bytes": 1299608,
+      "source_sha256": "b392c66bbc8c3ea400506944818b016bb37d527f8f456965de8e26c80de59cae",
+      "widths": [
+        480,
+        780,
+        1200
+      ]
+    },
+    "variants": [
+      {
+        "bytes": 80094,
+        "file": "images/responsive/bakst-2026/workspace-red.webp-480w.webp",
+        "width": 480
+      },
+      {
+        "bytes": 189322,
+        "file": "images/responsive/bakst-2026/workspace-red.webp-780w.webp",
+        "width": 780
+      },
+      {
+        "bytes": 393532,
+        "file": "images/responsive/bakst-2026/workspace-red.webp-1200w.webp",
         "width": 1200
       }
     ]
@@ -87,8 +321,8 @@
     "fingerprint": {
       "encoding_version": 1,
       "quality": 90,
-      "source_bytes": 281434,
-      "source_sha256": "8f972dbf1c35746196131bc3b76e8f900d8808f164ce838fbaa45db0111dab27",
+      "source_bytes": 324826,
+      "source_sha256": "4c2a221d051062456ad49110a3691ca0fca48fa922b93cf1ee937f5d5e43dafe",
       "widths": [
         480,
         780,
@@ -97,17 +331,17 @@
     },
     "variants": [
       {
-        "bytes": 69332,
+        "bytes": 67858,
         "file": "images/responsive/bakst-2026/workspace.webp-480w.webp",
         "width": 480
       },
       {
-        "bytes": 143932,
+        "bytes": 140858,
         "file": "images/responsive/bakst-2026/workspace.webp-780w.webp",
         "width": 780
       },
       {
-        "bytes": 262318,
+        "bytes": 258768,
         "file": "images/responsive/bakst-2026/workspace.webp-1200w.webp",
         "width": 1200
       }

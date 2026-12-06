@@ -27,3 +27,6 @@ body.fly-page { max-width: 860px; font-size: 16px; }
 .fly-page .player-fallback p { font-size: .875rem; }
 .fly-page .player-retry { font: inherit; color: inherit; padding: .65rem 1rem; background: #fff; border: 1px solid #999; cursor: pointer; }
 .fly-page .player-retry:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.fly-page .film [data-embed-placeholder] { margin-bottom: 0; }
+.fly-page .film figcaption { margin-top: .5rem; }

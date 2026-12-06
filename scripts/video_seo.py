@@ -142,6 +142,8 @@ def scan(root, manifest):
             }
             for field in ('enabled', 'poster', 'name', 'description', 'uploadDate'):
                 if field in previous: candidate[field] = previous[field]
+            if previous.get('draft') and not previous.get('enabled'):
+                candidate['uploadDate'] = previous.get('uploadDate', '')
             candidate.update({k: v for k, v in previous.items() if k not in candidate and k != 'missingFromScan'})
             owner = owners.get(resolved(v['src'], public_url(path, root)))
             if owner and not relative.endswith(re.sub(r'^(en|zh)/', '', owner)):
@@ -163,11 +165,13 @@ def scan(root, manifest):
     print('BackgroundHint=true suggests decorative autoplay video; review before enabling.')
     print('Retained previous manual edits and enabled flags on repeated scan.')
 
-def validate(item, root):
-    required = ('page', 'src', 'poster', 'name', 'description', 'uploadDate')
+def validate(item, root, *, published=True):
+    required = ('page', 'src', 'poster', 'name', 'description')
+    if published:
+        required += ('uploadDate',)
     missing = [field for field in required if not isinstance(item.get(field), str) or not item[field].strip()]
     if missing: raise ValueError('{}: missing {}'.format(item.get('page', '?'), ', '.join(missing)))
-    if not date_ok(item['uploadDate']):
+    if published and not date_ok(item['uploadDate']):
         raise ValueError('{}: uploadDate must be a real ISO-8601 date (date only or datetime with timezone)'.format(item['page']))
     path = (root / item['page']).resolve()
     try: path.relative_to(root.resolve())
@@ -220,16 +224,27 @@ def build(root, manifest):
     groups = {}
     sitemap_entries = {}
     # Validate all entries before touching any files.
-    for item in selected:
-        path, page_url, source, poster = validate(item, root)
+    drafts = [e for e in entries if isinstance(e, dict) and e.get('draft') is True
+              and e.get('enabled') is not True and not e.get('missingFromScan')
+              and e.get('page') not in redirects]
+    for item in selected + drafts:
+        published = item.get('enabled') is True
+        path, page_url, source, poster = validate(item, root, published=published)
         identity = (page_url, source)
         if identity in sitemap_entries: raise ValueError('Duplicate entry: {}'.format(identity))
-        sitemap_entries[identity] = (item, page_url, source, poster)
+        if published:
+            sitemap_entries[identity] = (item, page_url, source, poster)
         obj = {
             '@type': 'VideoObject', 'url': page_url, 'mainEntityOfPage': page_url, '@id': page_url + '#video-' + str(len(groups.get(path, [])) + 1),
             'name': item['name'], 'description': item['description'], 'thumbnailUrl': poster,
-            'uploadDate': item['uploadDate'], 'contentUrl': source,
+            'contentUrl': source,
         }
+        if published:
+            obj['uploadDate'] = item['uploadDate']
+        if item.get('schemaId'):
+            obj['@id'] = page_url + '#' + item['schemaId']
+        if item.get('inLanguage'):
+            obj['inLanguage'] = item['inLanguage']
         if item.get('watchPage'):
             obj['inLanguage'] = 'zh-Hans' if item['page'].startswith('zh/') else 'en' if item['page'].startswith('en/') else 'ru'
             obj['creator'] = {'@id': BASE + '#person'}

@@ -22,7 +22,7 @@ def strip_consent(text):
     return FOOTER_MARKUP.sub('', text)
 
 
-def protect_embeds(text, open_label, poster):
+def protect_embeds(text, open_label, poster, *, has_tiktok_caption=False):
     def replace(match):
         tag, url = match.groups()
         if 'tiktok.com/player/' in url:
@@ -34,11 +34,12 @@ def protect_embeds(text, open_label, poster):
             href = url
             image = ''
         title = re.search(r'\btitle="([^"]*)"', tag)
-        label = f' aria-label="{title[1]}"' if title else ''
+        use_caption = provider == 'TikTok' and has_tiktok_caption
+        label = f' aria-label="{title[1]}"' if title and not use_caption else ''
+        fallback = '' if use_caption else f' <a href="{href}" target="_blank" rel="noopener noreferrer">{open_label} {provider}</a>'
         return (
             f'<div data-embed-placeholder>{image}<p data-embed-notice></p>'
-            f'<button type="button" data-load-embed="{provider}"{label} hidden></button> '
-            f'<a href="{href}" target="_blank" rel="noopener noreferrer">{open_label} {provider}</a></div>'
+            f'<button type="button" data-load-embed="{provider}"{label} hidden></button>{fallback}</div>'
             + tag.replace(f'src="{url}"', f'data-embed-src="{url}"', 1).replace('<iframe ', '<iframe hidden ', 1)
         )
 
@@ -68,7 +69,8 @@ def apply(text, lang, rel, analytics=True, *, com=False):
                     f'<button type="button" class="privacy-cookie-settings" data-cookie-settings>{settings_title}</button>'
                     '<!-- END COOKIE SETTINGS -->')
         text = text.replace('</h1>', '</h1>\n' + settings, 1)
-    text = protect_embeds(text, open_label, relative('images/performans-muhi-2026/video-poster.jpg'))
+    text = protect_embeds(text, open_label, relative('images/performans-muhi-2026/video-poster.jpg'),
+                          has_tiktok_caption=rel == 'performans-muhi-2026.html')
     scripts = (
         '<!-- BEGIN SITE CONSENT -->\n'
         f'<link rel="stylesheet" href="{relative("consent.css")}">\n'

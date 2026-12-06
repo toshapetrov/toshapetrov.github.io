@@ -12,17 +12,17 @@
     ru: {
       lines: ['Cookie помогают анализировать', 'посещаемость и интерес к работам.'],
       separator: ' ', accept: 'Хорошо', reject: 'Отклонить аналитические cookie',
-      load: 'Загрузить', embedNotice: 'При загрузке откроется сторонний сервис. Он может использовать свои cookie.',
+      load: 'Загрузить', tiktokPlay: 'Смотреть видео', tiktokNotice: 'Плеер TikTok может использовать cookie.', embedNotice: 'При загрузке откроется сторонний сервис. Он может использовать свои cookie.',
     },
     en: {
       lines: ['Cookies help analyse site traffic', 'and interest in the artworks.'],
       separator: ' ', accept: 'OK', reject: 'Decline analytics cookies',
-      load: 'Load', embedNotice: 'Loading connects to a third-party service that may use its own cookies.',
+      load: 'Load', tiktokPlay: 'Play video', tiktokNotice: 'The TikTok player may use cookies.', embedNotice: 'Loading connects to a third-party service that may use its own cookies.',
     },
     zh: {
       lines: ['Cookie 有助于分析网站访问量', '及访客对作品的兴趣。'],
       separator: '', accept: '好的', reject: '拒绝分析类 Cookie',
-      load: '加载', embedNotice: '加载后将连接第三方服务，该服务可能使用自己的 Cookie。',
+      load: '加载', tiktokPlay: '播放视频', tiktokNotice: 'TikTok 播放器可能使用 Cookie。', embedNotice: '加载后将连接第三方服务，该服务可能使用自己的 Cookie。',
     },
   }[document.documentElement.lang.split('-')[0]];
 
@@ -153,8 +153,9 @@
     const button = placeholder.querySelector('[data-load-embed]');
     if (!button) return;
     const provider = button.dataset.loadEmbed;
-    button.textContent = copy.load + ' ' + provider;
-    placeholder.querySelector('[data-embed-notice]').textContent = copy.embedNotice;
+    const isTikTok = provider === 'TikTok';
+    button.textContent = isTikTok ? copy.tiktokPlay : copy.load + ' ' + provider;
+    placeholder.querySelector('[data-embed-notice]').textContent = isTikTok ? copy.tiktokNotice : copy.embedNotice;
     button.hidden = false;
     button.addEventListener('click', () => {
       frame.src = frame.dataset.embedSrc;

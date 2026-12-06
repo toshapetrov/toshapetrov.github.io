@@ -101,6 +101,11 @@ def layout_sizes(page, language, image, width, height, gallery):
             "(max-width: 640px) calc((100vw - 60px) / 2), "
             "min(calc((100vw - 100px) / 2), 420px)"
         )
+    if image.parent.name == "bakst-2026" and image.stem.startswith("workspace"):
+        return (
+            "(max-width: 560px) calc(100vw - 72px), "
+            "min(calc((100vw - 128px) / 2), 276px)"
+        )
     # Bakst has a 16px inset on each side inside the site's body.
     return (
         "(max-width: 360px) calc(100vw - 64px), "
@@ -214,7 +219,8 @@ def render_page(root, page, source, cache):
         height = int(attrs.get("height", "0") or "0")
         if min(width, height) <= 0 or not attrs.get("src"):
             continue
-        path = image_path(root, page, attrs["src"])
+        separately_linked = attrs.get("data-responsive-source")
+        path = image_path(root, page, separately_linked or attrs["src"])
         if path is None:
             continue
         if gallery and height > 900:
@@ -237,7 +243,9 @@ def render_page(root, page, source, cache):
                     f"{quote(os.path.relpath(root / item['file'], page.parent))} {item['width']}w"
                     for item in variants
                 ]
-                if variants[-1]["width"] < width:
+                if separately_linked:
+                    attrs["src"] = quote(os.path.relpath(root / variants[-1]["file"], page.parent))
+                elif variants[-1]["width"] < width:
                     candidates.append(f"{attrs['src']} {width}w")
                 attrs["srcset"] = ", ".join(candidates)
                 attrs["sizes"] = layout_sizes(route, language, path, width, height, gallery)
