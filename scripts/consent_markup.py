@@ -1,4 +1,4 @@
-"""Install consent markup without rewriting SEO or the surrounding page."""
+"""Install cookie notice markup without rewriting SEO or the surrounding page."""
 from pathlib import Path
 import posixpath
 import re
@@ -6,9 +6,9 @@ from html import escape
 
 COUNTER = 102196430
 LABELS = {
-    'ru': ('Конфиденциальность', 'Изменить настройки cookie', 'Открыть в'),
-    'en': ('Privacy', 'Change cookie settings', 'Open in'),
-    'zh': ('隐私政策', '更改 Cookie 设置', '打开'),
+    'ru': ('Конфиденциальность', 'Открыть в'),
+    'en': ('Privacy', 'Open in'),
+    'zh': ('隐私政策', '打开'),
 }
 
 
@@ -48,7 +48,7 @@ def protect_embeds(text, open_label, poster, *, has_tiktok_caption=False):
 
 
 def apply(text, lang, rel, analytics=True, *, com=False):
-    if '<meta http-equiv="refresh"' in text:
+    if re.search(r'<meta\b[^>]*\bhttp-equiv\s*=\s*["\']?refresh\b', text, re.I):
         return text
     text = strip_consent(text)
     text = re.sub(r'<script\b[^>]*>.*?</script>\s*',
@@ -62,13 +62,8 @@ def apply(text, lang, rel, analytics=True, *, com=False):
     def relative(path):
         return escape(posixpath.relpath(path, parent), quote=True)
 
-    privacy_title, settings_title, open_label = LABELS[lang]
+    privacy_title, open_label = LABELS[lang]
     privacy = relative(posixpath.join(language_root, 'privacy.html'))
-    if rel == 'privacy.html':
-        settings = ('<!-- BEGIN COOKIE SETTINGS -->'
-                    f'<button type="button" class="privacy-cookie-settings" data-cookie-settings>{settings_title}</button>'
-                    '<!-- END COOKIE SETTINGS -->')
-        text = text.replace('</h1>', '</h1>\n' + settings, 1)
     text = protect_embeds(text, open_label, relative('images/performans-muhi-2026/video-poster.jpg'),
                           has_tiktok_caption=rel == 'performans-muhi-2026.html')
     scripts = (
@@ -113,7 +108,7 @@ def add_privacy_link(text, privacy, privacy_title, rel):
 
 
 def update_tree(root):
-    """Refresh consent markup for either published directory layout."""
+    """Refresh cookie notice markup for either published directory layout."""
     com = (root / 'CNAME').read_text().strip() == 'toshapetrov.com'
     for page in sorted(root.rglob('*.html')):
         path = page.relative_to(root)

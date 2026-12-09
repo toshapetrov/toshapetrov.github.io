@@ -7,163 +7,143 @@ const root = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirna
 const source = fs.readFileSync(path.join(root, 'consent.js'), 'utf8');
 const hostname = fs.readFileSync(path.join(root, 'CNAME'), 'utf8').trim();
 const counterId = hostname === 'toshapetrov.com' ? 114751481 : 102196430;
-const key = 'tosha.cookie-consent';
-const counter = 'disableYaCounter' + counterId;
-
-function storage() {
-  return Object.create({
-    getItem(name) { return this[name] ?? null; },
-    setItem(name, value) { this[name] = value; },
-    removeItem(name) { delete this[name]; },
-  });
-}
+const key = 'tosha.cookie-notice-dismissed';
+const legacy = 'tosha.cookie-consent';
+const disable = 'disableYaCounter' + counterId;
 
 function node(tag) {
   const handlers = {};
+  const attributes = {};
   return {
-    tag, children: [], hidden: false, attributes: {},
+    tag, children: [], hidden: false,
     append(...nodes) { this.children.push(...nodes); },
     addEventListener(name, fn) { handlers[name] = fn; },
     fire(name, event = {}) { handlers[name]?.(event); },
-    setAttribute(name, value) { this.attributes[name] = value; },
+    setAttribute(name, value) { attributes[name] = value; },
+    getAttribute(name) { return attributes[name]; },
     focus() { this.focused = true; },
-    remove() { this.removed = true; },
-    getAttribute(name) { return this.attributes[name] ?? null; },
   };
 }
 
-function fixture({local = storage(), lang = 'ru', embeds = true} = {}) {
-  const session = storage();
-  const settings = node('button');
-  const embedButton = node('button');
-  embedButton.dataset = {loadEmbed: 'TikTok'};
-  const placeholder = node('div');
-  const notice = node('p');
-  placeholder.querySelector = selector => selector === '[data-load-embed]' ? embedButton : notice;
-  const iframe = node('iframe');
-  iframe.hidden = true;
-  iframe.previousElementSibling = placeholder;
-  iframe.dataset = {embedSrc: 'https://www.tiktok.com/player/v1/1234'};
-  const events = [];
-  let reloads = 0;
-  let cookies = {'_ym_uid': 'example', theme: 'light'};
-  const document = {
-    currentScript: {dataset: {counterId: String(counterId), privacyUrl: 'privacy.html'}},
-    documentElement: {lang}, body: node('body'), head: node('head'),
-    createElement: node,
-    get cookie() { return Object.entries(cookies).map(([k, v]) => k + '=' + v).join('; '); },
-    set cookie(value) { delete cookies[value.split('=')[0]]; },
-    querySelectorAll: selector => selector === '[data-cookie-settings]' ? [settings] : embeds ? [iframe] : [],
-    dispatchEvent: event => events.push(event.type),
-  };
+function fixture({local = new Map(), lang = 'ru', optOut, blockedStorage = false} = {}) {
+  const frames = ['TikTok', 'Google Docs'].map(provider => {
+    const button = node('button');
+    button.dataset = {loadEmbed: provider};
+    button.hidden = true;
+    const notice = node('p');
+    const placeholder = node('div');
+    placeholder.querySelector = selector => selector === '[data-load-embed]' ? button : notice;
+    const frame = node('iframe');
+    frame.hidden = true;
+    frame.previousElementSibling = placeholder;
+    frame.dataset = {embedSrc: provider === 'TikTok' ? 'https://www.tiktok.com/player/v1/1234' : 'https://docs.google.com/example'};
+    return {frame, button, notice, placeholder};
+  });
   const handlers = {};
-  const window = {
-    localStorage: local, sessionStorage: session,
-    addEventListener(name, fn) { handlers[name] = fn; },
+  const window = {addEventListener(name, fn) { handlers[name] = fn; }};
+  if (optOut !== undefined) window[disable] = optOut;
+  const document = {
+    currentScript: {dataset: {counterId: String(counterId)}},
+    documentElement: {lang}, body: node('body'), head: node('head'),
+    referrer: 'https://example.test/',
+    createElement: node,
+    get cookie() { throw Error('Notice must not touch cookie'); },
+    set cookie(_) { throw Error('Notice must not touch cookie'); },
+    querySelector: () => null,
+    querySelectorAll: selector => selector === 'iframe[data-embed-src]' ? frames.map(({frame}) => frame) : [],
   };
-  const context = {
-    window, document, localStorage: local, Event,
-    location: {hostname, pathname: '/en/test.html', reload() { reloads++; }},
+  const location = new URL('https://' + hostname + '/links.html');
+  const storage = {
+    getItem(name) {
+      assert.equal(name, key);
+      if (blockedStorage) throw Error('Storage disabled');
+      return local.get(name) ?? null;
+    },
+    setItem(name, value) {
+      assert.equal(name, key);
+      if (blockedStorage) throw Error('Storage disabled');
+      local.set(name, value);
+    },
   };
+  const context = {window, document, localStorage: storage, location};
   const evaluate = () => vm.runInNewContext(source, context);
   evaluate();
-  const banner = document.body.children[0];
-  const [message, accept, reject] = banner.children;
-  return {document, window, events, local, session, iframe, embedButton, handlers, banner, evaluate, settingsButton: settings,
-    accept: () => accept.fire('click'), reject: () => reject.fire('click'),
-    settings: () => settings.fire('click', {preventDefault() {}}),
-    buttons: [accept.textContent, reject.textContent],
-    message: message.children.map(line => line.textContent).join(''),
-    closeLabel: reject.getAttribute('aria-label'),
-    scripts: () => document.head.children.filter(child => !child.removed),
-    reloads: () => reloads,
-  };
+  const [banner] = document.body.children;
+  const [message, ok, close] = banner.children;
+  return {banner, local, frames, handlers, document, window, location, evaluate, ok, close,
+    message: message.children.map(line => line.textContent).join('')};
 }
 
-for (const state of ['accepted', 'rejected']) {
-  const local = storage();
-  const saved = JSON.stringify({state, version: 1, chosenAt: '2026-12-01T12:00:00Z'});
-  local[key] = saved;
-  const returning = fixture({local});
-  assert.equal(returning.banner.hidden, true);
-  assert.equal(returning.scripts().length, state === 'accepted' ? 1 : 0);
-  assert.equal(local[key], saved);
+for (const [lang, message, button, label] of [
+  ['ru', 'Сайт использует cookie для анализа посещаемости и интереса к работам.', 'Хорошо', 'Закрыть уведомление о cookie'],
+  ['en', 'This site uses cookies to measure traffic and interest in the artworks.', 'OK', 'Close cookie notice'],
+  ['zh-Hans', '本站使用 Cookie 分析访问量及访客对作品的兴趣。', '好的', '关闭 Cookie 提示'],
+]) {
+  for (const [action, oldState] of [['ok', 'accepted'], ['close', 'rejected']]) {
+    const local = new Map([[legacy, JSON.stringify({state: oldState, version: 1})], ['_ym_uid', 'existing']]);
+    const old = local.get(legacy);
+    const fresh = fixture({lang, local});
+    assert.equal(fresh.banner.hidden, false);
+    assert.deepEqual(fresh.banner.children.map(n => n.tag), ['p', 'button', 'button']);
+    assert.equal(fresh.message, message);
+    assert.equal(fresh.ok.textContent, button);
+    assert.equal(fresh.close.getAttribute('aria-label'), label);
+    assert.equal(fresh.close.textContent, '×');
+    assert.equal(local.has(key), false);
+    const [id, method, options] = fresh.window.ym.a[0];
+    assert.equal(id, counterId);
+    assert.equal(method, 'init');
+    const expected = {clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true};
+    if (counterId === 114751481) Object.assign(expected, {
+      ssr: true, ecommerce: 'dataLayer', referrer: fresh.document.referrer, url: fresh.location.href,
+    });
+    assert.deepEqual({...options}, expected);
+    assert.equal(fresh.document.head.children[0].src, 'https://mc.yandex.ru/metrika/tag.js');
+    assert.equal(fresh.document.head.children[0].async, true);
+    for (const embed of fresh.frames) {
+      assert.equal(embed.frame.src, undefined);
+      assert.equal(embed.button.hidden, false);
+      embed.button.fire('click');
+      assert.equal(embed.frame.src, embed.frame.dataset.embedSrc);
+      assert.equal(embed.placeholder.hidden, true);
+    }
+
+    fresh[action].fire('click');
+    fresh.evaluate();
+    assert.equal(fresh.banner.hidden, true);
+    assert.equal(local.get(key), '1');
+    assert.equal(local.get(legacy), old);
+    assert.equal(local.get('_ym_uid'), 'existing');
+    assert.equal(fresh.window[disable], undefined);
+    assert.equal(fresh.window.ym.a.length, 1);
+    assert.equal(fresh.document.head.children.length, 1);
+    assert.equal(fresh.document.body.children.length, 1);
+    const next = fixture({lang, local});
+    assert.equal(next.banner.hidden, true);
+    assert.equal(next.window.ym.a.length, 1);
+  }
 }
 
 {
-  const fresh = fixture();
-  assert.equal(fresh.banner.hidden, false);
-  assert.deepEqual(fresh.buttons, ['Хорошо', '×']);
-  assert.deepEqual(fresh.banner.children.map(node => node.tag), ['p', 'button', 'button']);
-  assert.equal(fresh.message, 'Cookie помогают анализировать посещаемость и интерес к работам.');
-  assert.equal(fresh.closeLabel, 'Отклонить аналитические cookie');
-  assert.equal(fresh.window[counter], true);
-  assert.equal(fresh.scripts().length, 0);
-  assert.equal(fresh.window.ym, undefined);
-  assert.equal(fresh.iframe.src, undefined);
-  fresh.embedButton.fire('click');
-  assert.match(fresh.iframe.src, /tiktok/);
-  assert.equal(fresh.scripts().length, 0);
+  const blocked = fixture({optOut: true});
+  assert.equal(blocked.window[disable], true);
+  assert.equal(blocked.window.ym, undefined);
+  assert.equal(blocked.document.head.children.length, 0);
+  blocked.close.fire('click');
+  assert.equal(blocked.window[disable], true);
+  assert.equal(blocked.banner.hidden, true);
 
-  fresh.reject();
-  assert.equal(fresh.banner.hidden, true);
-  assert.equal(fresh.scripts().length, 0);
-  const stored = JSON.parse(fresh.local[key]);
-  assert.deepEqual(Object.keys(stored).sort(), ['chosenAt', 'state', 'version']);
-  assert.equal(stored.state, 'rejected');
-  assert.equal(stored.version, 1);
-  assert.ok(Number.isFinite(Date.parse(stored.chosenAt)));
+  const storageDisabled = fixture({blockedStorage: true});
+  assert.equal(storageDisabled.banner.hidden, false);
+  assert.equal(storageDisabled.window.ym.a.length, 1);
+  storageDisabled.ok.fire('click');
+  assert.equal(storageDisabled.banner.hidden, true);
 
-  const next = fixture({local: fresh.local, lang: 'en'});
-  assert.equal(next.banner.hidden, true);
-  assert.deepEqual(next.buttons, ['OK', '×']);
-  assert.equal(next.message, 'Cookies help analyse site traffic and interest in the artworks.');
-  assert.equal(next.closeLabel, 'Decline analytics cookies');
-  next.settings();
-  assert.equal(next.banner.hidden, false);
-  assert.equal(next.banner.focused, true);
-  next.accept();
-  assert.equal(next.settingsButton.focused, true);
-  next.evaluate();
-  next.accept();
-  assert.equal(next.scripts().length, 1);
-  assert.equal(next.scripts()[0].src, 'https://mc.yandex.ru/metrika/tag.js');
-  const [id, method, options] = Array.from(next.window.ym.a[0]);
-  assert.equal(id, counterId);
-  assert.equal(method, 'init');
-  assert.equal(next.window.ym.a.length, 1);
-  assert.equal(options.webvisor, true);
-  assert.equal(options.trackLinks, true);
-  assert.equal(next.window[counter], false);
-
-  const reloaded = fixture({local: next.local, lang: 'zh-Hans'});
-  assert.deepEqual(reloaded.buttons, ['好的', '×']);
-  assert.equal(reloaded.message, 'Cookie 有助于分析网站访问量及访客对作品的兴趣。');
-  assert.equal(reloaded.closeLabel, '拒绝分析类 Cookie');
-  assert.equal(reloaded.banner.hidden, true);
-  assert.equal(reloaded.scripts().length, 1);
-  assert.equal(reloaded.iframe.src, undefined);
-  reloaded.local._ym_uid = 'abc';
-  reloaded.local.theme = 'light';
-  reloaded.session._ym_example = 'abc';
-  reloaded.settings();
-  reloaded.reject();
-  assert.equal(reloaded.window.siteCookieConsent.analyticsAllowed(), false);
-  assert.equal(reloaded.window[counter], true);
-  assert.equal(reloaded.scripts().length, 0);
-  assert.equal(reloaded.local._ym_uid, undefined);
-  assert.equal(reloaded.local.theme, 'light');
-  assert.equal(reloaded.session._ym_example, undefined);
-  assert.equal(reloaded.document.cookie, 'theme=light');
-  assert.equal(reloaded.reloads(), 1);
-  next.handlers.storage({key});
-  assert.equal(next.window[counter], true);
-  assert.equal(next.reloads(), 1);
-  assert.equal(fixture({local: reloaded.local}).scripts().length, 0);
-
-  reloaded.local[key] = JSON.stringify({...stored, version: 0, state: 'accepted'});
-  const outdated = fixture({local: reloaded.local});
-  assert.equal(outdated.banner.hidden, false);
-  assert.equal(outdated.scripts().length, 0);
+  const local = new Map();
+  const other = fixture({local});
+  fixture({local}).close.fire('click');
+  other.handlers.storage({key});
+  assert.equal(other.banner.hidden, true);
+  assert.equal(other.window.ym.a.length, 1);
 }
-console.log('Consent, storage, refresh, locale, initialization, embed separation, and revocation passed.');
+console.log(hostname + ': cookie notice, init, counter options, opt-out, legacy storage and embedded content passed.');

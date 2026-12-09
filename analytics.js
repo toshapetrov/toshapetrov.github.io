@@ -46,10 +46,10 @@
     };
   }
 
-  const allowed = () => window.siteCookieConsent?.analyticsAllowed() === true;
+  const enabled = () => window['disableYaCounter' + counterId] !== true && typeof window.ym === 'function';
 
   function send(name, params) {
-    if (!allowed() || typeof window.ym !== 'function') return;
+    if (!enabled()) return;
     const payload = { page_path: pagePath, language, ...params };
     for (const key of Object.keys(payload)) {
       if (payload[key] === undefined || payload[key] === '') delete payload[key];
@@ -62,7 +62,7 @@
   }
 
   function handleLink(event) {
-    if (!allowed()) return;
+    if (!enabled()) return;
     if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return;
     const link = event.target.closest?.('a[href], [data-image-open]');
     if (!link) return;
@@ -107,14 +107,6 @@
 
   const states = new WeakMap();
   const sentByVideo = new Map();
-  const priorPlayback = new WeakMap();
-  document.addEventListener('site:analytics-consent', () => {
-    for (const video of document.querySelectorAll('video')) {
-      const ranges = video.played;
-      priorPlayback.set(video, Array.from({length: ranges.length}, (_, i) => [ranges.start(i), ranges.end(i)]));
-    }
-  });
-
   let structuredVideos;
   function videoSchema(url) {
     if (!structuredVideos) {
@@ -165,7 +157,7 @@
   }
 
   function videoGoal(state, name) {
-    if (!allowed() || state.sent.has(name)) return;
+    if (!enabled() || state.sent.has(name)) return;
     state.sent.add(name);
     send(name, {
       ...state.metadata, video_duration: state.duration,
@@ -197,9 +189,6 @@
       const nextEnd = Math.min(state.duration, ranges.end(i));
       const start = Math.max(0, end, ranges.start(i));
       covered += Math.max(0, nextEnd - start);
-      for (const [beforeStart, beforeEnd] of priorPlayback.get(video) || []) {
-        covered -= Math.max(0, Math.min(nextEnd, beforeEnd) - Math.max(start, beforeStart));
-      }
       end = Math.max(end, nextEnd);
     }
     state.progress = Math.max(0, Math.min(100, 100 * covered / state.duration));
@@ -214,10 +203,9 @@
     if (!video.matches?.('video')) return;
     if (event.type === 'emptied') {
       states.delete(video);
-      priorPlayback.delete(video);
       return;
     }
-    if (!allowed()) return;
+    if (!enabled()) return;
     const state = nativeState(video);
     if (!state) return;
     if (event.type === 'playing') {
@@ -255,7 +243,7 @@
 
   if (tikTok.size) window.addEventListener('message', event => {
     const data = event.data;
-    if (!allowed() || event.origin !== 'https://www.tiktok.com' || data?.['x-tiktok-player'] !== true) return;
+    if (!enabled() || event.origin !== 'https://www.tiktok.com' || data?.['x-tiktok-player'] !== true) return;
     for (const [frame, state] of tikTok) {
       if (event.source !== frame.contentWindow || frame.hidden) continue;
       if (data.type === 'onCurrentTime' && Number.isFinite(data.value?.duration) && data.value.duration > 0) {
@@ -269,7 +257,7 @@
   });
 
   function fullscreen() {
-    if (!allowed()) return;
+    if (!enabled()) return;
     const element = document.fullscreenElement || document.webkitFullscreenElement;
     if (!element) return;
     let state = element.matches('video') ? nativeState(element) : tikTok.get(element);

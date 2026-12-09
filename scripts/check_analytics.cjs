@@ -3,7 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '../analytics.js'), 'utf8');
+const root = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, '..');
+const source = fs.readFileSync(path.join(root, 'analytics.js'), 'utf8');
+const counter = fs.readFileSync(path.join(root, 'CNAME'), 'utf8').trim().endsWith('.com') ? 114751481 : 102196430;
 const host = 'https://toshapetrov.ru';
 
 function fixture(page = '/exhibitions/test.html', lang = 'ru', frames = []) {
@@ -11,7 +13,7 @@ function fixture(page = '/exhibitions/test.html', lang = 'ru', frames = []) {
   const handlers = {};
   const frameHandlers = {};
   const document = {
-    currentScript: {dataset: {counterId: '102196430'}},
+    currentScript: {dataset: {counterId: String(counter)}},
     documentElement: {lang},
     baseURI: host + page + '?private=1',
     querySelector: () => ({textContent: 'Проект'}),
@@ -21,7 +23,6 @@ function fixture(page = '/exhibitions/test.html', lang = 'ru', frames = []) {
     },
   };
   const window = {
-    siteCookieConsent: {analyticsAllowed: () => true},
     ym(...args) { calls.push(args); },
     addEventListener(name, callback) { frameHandlers[name] = callback; },
   };
@@ -174,26 +175,21 @@ function link(href, options = {}) {
 }
 {
   const f = fixture();
-  let consent = false;
-  f.window.siteCookieConsent = {analyticsAllowed: () => consent};
-  const media = video('consent');
-  f.fire('playing', media);
+  f.window['disableYaCounter' + counter] = true;
+  f.fire('playing', video('opt-out'));
   f.fire('click', link('https://museum.example/'));
   assert.deepEqual(f.goals(), []);
-  media.setRanges([[0, 60]]);
-  f.document.querySelectorAll = () => [media];
-  consent = true;
-  f.fire('site:analytics-consent');
-  f.fire('playing', media);
-  media.setRanges([[0, 80]]);
-  f.fire('timeupdate', media);
-  assert.deepEqual(f.goals(), ['video_play']);
-  media.setRanges([[0, 85]]);
-  f.fire('timeupdate', media);
-  assert.deepEqual(f.goals(), ['video_play', 'video_25']);
-  consent = false;
-  media.setRanges([[0, 100]]);
-  f.fire('ended', media);
-  assert.deepEqual(f.goals(), ['video_play', 'video_25']);
+}
+
+{
+  const f = fixture('/links.html');
+  f.fire('click', link('https://t.me/artist'));
+  // Outbound tracking here is the counter's built-in trackLinks.
+  // Custom reachGoal still handles language navigation.
+  const languageLink = link('https://toshapetrov.com/links.html', {hreflang: 'en'});
+  languageLink.closest = () => languageLink;
+  f.fire('click', languageLink);
+  assert.deepEqual(f.goals(), ['language_switch']);
+  assert.equal(f.calls[0][0], counter);
 }
 console.log('Analytics event scenarios passed without contacting Yandex Metrica.');
