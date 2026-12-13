@@ -25,6 +25,8 @@ def strip_consent(text):
 def protect_embeds(text, open_label, poster, *, has_tiktok_caption=False):
     def replace(match):
         tag, url = match.groups()
+        if 'class="notes-document"' in tag and url.startswith('https://docs.google.com/'):
+            return tag
         if 'tiktok.com/player/' in url:
             provider = 'TikTok'
             href = 'https://www.tiktok.com/@toshapetrov_tut/video/' + url.split('?')[0].rsplit('/', 1)[-1]

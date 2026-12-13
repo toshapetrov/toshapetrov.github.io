@@ -52,13 +52,36 @@
     if (!enabled()) return;
     const payload = { page_path: pagePath, language, ...params };
     for (const key of Object.keys(payload)) {
-      if (payload[key] === undefined || payload[key] === '') delete payload[key];
+      if (payload[key] === undefined || (payload[key] === '' && key !== 'link_label')) delete payload[key];
     }
     try {
       window.ym(counterId, 'reachGoal', name, payload);
     } catch {
       // Analytics is optional, including when a blocker intercepts the counter.
     }
+  }
+
+  const externalCategories = new Set(['media', 'collaborator', 'institution', 'festival', 'organizer', 'source', 'other']);
+
+  function trackExternal(event, link, url, social, details) {
+    if (['/contact.html', '/links.html'].includes(currentRoute) ||
+        (event.type === 'click' && event.button > 0) ||
+        link.closest('.language-nav') ||
+        link.hasAttribute('data-external-link-ignore') ||
+        /[.](?:avif|gif|jpe?g|png|svg|webp|mp4|webm|mov|m3u8)$/i.test(url.pathname) ||
+        ((social || url.hostname === 'civitai.com') &&
+         /(?:^|\/)(?:@?stlaurentjr|@?toshapetrov_tut)(?:\/|$)/i.test(url.pathname))) return;
+    const category = link.dataset.linkCategory;
+    send('external_link_click', {
+      language: undefined,
+      page_language: language,
+      project_id: project(link).project_id,
+      link_category: externalCategories.has(category) ? category : pageType === 'press' ? 'media' : 'other',
+      link_domain: url.hostname,
+      link_url: details,
+      link_label: text(link) || link.getAttribute('aria-label') || link.querySelector('img')?.alt ||
+        link.getAttribute('title') || '',
+    });
   }
 
   function handleLink(event) {
@@ -68,6 +91,26 @@
     if (!link) return;
     const url = parseURL(link.dataset.imageOpen || link.href);
     if (!url) return;
+    const pdf = /^\/downloads\/(tosha-petrov-(cv|portfolio)-(ru|en)\.pdf)$/.exec(url.pathname);
+    if (pdf && url.origin === location.origin && link.dataset.documentVersion) {
+      const placement = {'/contact.html': 'contact', '/art-statement.html': 'art_statement',
+        '/portfolio.html': 'portfolio'}[currentRoute];
+      if (placement && !(event.type === 'click' && event.button > 0)) {
+        const [ , filename, type, documentLanguage] = pdf;
+        send(type + '_pdf_click', {
+          language: undefined,
+          document_type: type,
+          document_language: documentLanguage,
+          document_version: link.dataset.documentVersion,
+          document_action: link.hasAttribute('download') ? 'download' : 'open',
+          document_filename: filename,
+          document_url: url.origin + url.pathname,
+          page_language: language,
+          link_placement: placement,
+        });
+      }
+      return;
+    }
     if (link.closest('.language-nav') && link.hreflang &&
         !link.hasAttribute('aria-current') && link.hreflang !== language) {
       send('language_switch', {
@@ -90,6 +133,7 @@
     if (ownHosts.has(url.hostname) || link.hasAttribute('download')) return;
     const social = socialDomains.some(domain => url.hostname === domain || url.hostname.endsWith('.' + domain));
     const details = url.origin + url.pathname;
+    trackExternal(event, link, url, social, details);
     if (pageType === 'press' && !social) {
       send('press_outbound', {
         publication_title: text(link), publication_domain: url.hostname, destination_url: details,

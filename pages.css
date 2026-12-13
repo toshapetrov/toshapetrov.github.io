@@ -92,3 +92,11 @@
   .content-page .mobile-menu .site-nav { display:flex; flex-direction:column; align-items:flex-start; gap:0; margin:.5rem 0 0; padding:0 0 .8rem; border-bottom:1px solid #ddd; font-size:inherit; }
   .content-page .mobile-menu .site-nav a { width:100%; min-height:44px; }
 }
+
+.content-page .contact-documents { max-width: 32rem; margin-top: 1.5rem; }
+.content-page .contact-documents h2 { margin-bottom: .5rem; }
+.content-page .document-row + .document-row { margin-top: .75rem; }
+.content-page .document-row small { display: block; color: #666; }
+.content-page .document-download { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
+.content-page .document-download a { display: inline; margin: 0; }
+.content-page .document-download-label { color: #666; font-size: .85em; }

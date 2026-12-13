@@ -31,7 +31,8 @@ function fixture(page = '/exhibitions/test.html', lang = 'ru', frames = []) {
   vm.runInNewContext(source, context);
   return {
     document, window, fire, calls,
-    goals: () => calls.map(call => call[2]),
+    goals: () => calls.map(call => call[2]).filter(name => name !== 'external_link_click'),
+    external: () => calls.filter(call => call[2] === 'external_link_click').map(call => call[3]),
     message: data => frameHandlers.message(data),
     reloadScript: () => vm.runInNewContext(source, context),
   };
@@ -124,7 +125,7 @@ function link(href, options = {}) {
   f.fire('click', link(host + '/images/picture.webp'));
   f.fire('click', link('https://museum.example/exhibition?token=secret#private'));
   assert.deepEqual(f.goals(), ['image_open', 'project_source']);
-  assert.equal(f.calls.at(-1)[3].destination_url, 'https://museum.example/exhibition');
+  assert.equal(f.calls.find(call => call[2] === 'project_source')[3].destination_url, 'https://museum.example/exhibition');
   for (const [destination, expected] of [['/exhibitions/test.html', 'translation'], ['/zh/', 'language_home']]) {
     const translated = link('https://toshapetrov.com' + destination, {hreflang: 'zh-Hans'});
     translated.closest = () => translated;
@@ -145,7 +146,7 @@ function link(href, options = {}) {
   }
   f.fire('auxclick', link('https://magazine.example/story?tracking=1'), {button: 1});
   assert.deepEqual(f.goals(), ['press_outbound']);
-  assert.equal(f.calls[0][3].destination_url, 'https://magazine.example/story');
+  assert.equal(f.calls.find(call => call[2] === 'press_outbound')[3].destination_url, 'https://magazine.example/story');
 }
 
 {
@@ -191,5 +192,68 @@ function link(href, options = {}) {
   f.fire('click', languageLink);
   assert.deepEqual(f.goals(), ['language_switch']);
   assert.equal(f.calls[0][0], counter);
+  assert.deepEqual(f.external(), []);
+}
+{
+  const f = fixture('/zh/exhibitions/test.html', 'zh-Hans');
+  const collab = link('https://t.me/nevlnk?private=1#private', {
+    dataset: {linkCategory: 'collaborator'}, textContent: ' Dima   Nevolnik ',
+  });
+  f.reloadScript();
+  f.fire('click', collab, {button: 0});
+  f.fire('auxclick', collab, {button: 1});
+  f.fire('auxclick', collab, {button: 2});
+  f.fire('click', collab, {button: 0, defaultPrevented: true});
+  assert.equal(f.external().length, 2);
+  assert.deepEqual({...f.external()[0]}, {
+    page_path: '/zh/exhibitions/test.html', page_language: 'zh-Hans',
+    project_id: 'test', link_category: 'collaborator', link_domain: 't.me',
+    link_url: 'https://t.me/nevlnk', link_label: 'Dima Nevolnik',
+  });
+  for (const target of ['https://t.me/s/StLaurentJr/634', 'https://toshapetrov.com/',
+    'https://example.test/a.webp', 'https://example.test/a.mp4', 'mailto:a@example.com', 'tel:+123']) {
+    f.fire('click', link(target));
+  }
+  f.fire('click', link('https://vimeo.com/123', {hasAttribute: name => name === 'data-external-link-ignore'}));
+  assert.equal(f.external().length, 2);
+  const contact = fixture('/ru/contact.html');
+  contact.fire('click', collab);
+  assert.deepEqual(contact.external(), []);
+  const press = fixture('/press.html');
+  press.fire('click', link('https://magazine.example/story'));
+  assert.equal(press.external()[0].link_category, 'media');
+  assert.deepEqual(press.goals(), ['press_outbound']);
+}
+{
+  const f = fixture('/zh/contact.html', 'zh-Hans');
+  const cv = link(host + '/downloads/tosha-petrov-cv-en.pdf?private=1#test', {
+    dataset: {documentVersion: '2026-12'},
+  });
+  assert.equal(f.calls.length, 0);
+  f.reloadScript();
+  f.fire('mouseover', cv);
+  f.fire('click', cv, {button: 0});
+  f.fire('auxclick', cv, {button: 1});
+  f.fire('auxclick', cv, {button: 2});
+  assert.deepEqual(f.goals(), ['cv_pdf_click', 'cv_pdf_click']);
+  assert.deepEqual({...f.calls[0][3]}, {
+    page_path: '/zh/contact.html', page_language: 'zh-Hans',
+    document_type: 'cv', document_language: 'en', document_version: '2026-12',
+    document_action: 'open', document_filename: 'tosha-petrov-cv-en.pdf',
+    document_url: host + '/downloads/tosha-petrov-cv-en.pdf', link_placement: 'contact',
+  });
+  assert.deepEqual(f.external(), []);
+  const p = fixture('/ru/portfolio.html');
+  const pdf = link(host + '/downloads/tosha-petrov-portfolio-ru.pdf', {
+    dataset: {documentVersion: '2026-12'}, hasAttribute: key => key === 'download',
+  });
+  p.fire('click', pdf, {button: 0, defaultPrevented: true});
+  p.fire('click', pdf);
+  assert.deepEqual(p.goals(), ['portfolio_pdf_click']);
+  assert.equal(p.calls[0][3].document_action, 'download');
+  assert.equal(p.calls[0][3].link_placement, 'portfolio');
+  delete p.window.ym;
+  p.fire('click', pdf);
+  assert.equal(p.calls.length, 1);
 }
 console.log('Analytics event scenarios passed without contacting Yandex Metrica.');
