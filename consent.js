@@ -41,7 +41,7 @@
       window.ym = function () { (window.ym.a ||= []).push(arguments); };
       window.ym.l = Date.now();
     }
-    window.ym(counter, 'init', {clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true});
+    window.ym(counter, 'init', {clickmap: !location.pathname.startsWith('/room/'), trackLinks: true, accurateTrackBounce: true, webvisor: !location.pathname.startsWith('/room/')});
     const url = 'https://mc.yandex.ru/metrika/tag.js';
     if (document.querySelector(`script[src="${url}"]`)) return;
     const tag = document.createElement('script');

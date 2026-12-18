@@ -1,0 +1,74 @@
+<!doctype html><html lang="ru"><head><script>(()=>{const q=new URLSearchParams(location.search).get('lang'),ref=document.referrer&&new URL(document.referrer)
+ const path=performance.getEntriesByType('navigation')[0]?.type==='reload'?history.state?.list:ref?.origin===location.origin?ref.pathname:null
+ document.documentElement.lang=q==='ru'?'ru':q==='en'||q==='zh'?'en':path==='/ru/exhibitions.html'?'ru':'ru'
+ })()</script><meta charset="utf-8">
+<link rel="preload" href="./room.bin" as="fetch" crossorigin>
+<link rel="preload" href="./details.bin" as="fetch" crossorigin>
+<link rel="modulepreload" href="./scene.mjs">
+<style>html{background:#121112}body:not(.painted) main{visibility:hidden}</style><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,"><title>THE ROOM · Тоша Петров</title>
+<style>
+#reading{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#221a19e6;font-size:14px}#reading button{padding:10px}#reading button:disabled{opacity:.42}
+dialog select{margin:10px 0;font:inherit;padding:5px;width:100%;background:#efe8d8}.events button{display:block;text-align:left;background:transparent;color:#423834;border-bottom:1px solid #baaf9f;width:100%}.events button:hover{background:#ccbfa9}
+*{box-sizing:border-box}body{margin:0;background:#121112;color:#ede5d8;font:14px/1.45 monospace;display:grid;place-items:center;height:100dvh}main{position:relative;width:min(100vw,133.333dvh);aspect-ratio:4/3}canvas{display:block;width:100%;height:100%;touch-action:none}nav,aside,output{position:absolute;background:#151317a6;padding:5px 9px}nav{top:0;right:0}output{bottom:0;left:0;pointer-events:none}button,a,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer;vertical-align:middle}button:hover,a:hover{color:#ffd590}input{width:63px;accent-color:#dbb598}aside{display:none;bottom:0;right:0;touch-action:none;font-size:21px}dialog{background:#e0daca;color:#292322;border:4px ridge #ddd3c0;width:min(640px,95vw);max-height:88dvh}dialog::backdrop{background:#100e1288}dialog button,dialog a{display:inline-block;background:#524e49;color:white;padding:6px;margin:2px}dialog img,dialog video{display:block;max-height:44dvh;max-width:100%;margin:auto}#close{float:right;position:sticky;top:0}body.clean :is(nav,output,aside){display:none}
+@media(pointer:coarse),(max-width:700px){aside{display:block}output{max-width:58%;font-size:11px}nav{font-size:12px}}
+
+@media(orientation:portrait) and (max-width:900px),(orientation:portrait) and (pointer:coarse){main{width:100%;height:100dvh;aspect-ratio:auto}}
+#crt{position:absolute;background:linear-gradient(110deg,#f3f2e9,#deded8);color:#293031;font:clamp(14px,2.4vmin,19px)/1.3 Arial,sans-serif;box-shadow:inset 0 0 12px #47413955;overflow:hidden;border-radius:1.6%}
+#crt:not([hidden]){display:flex;flex-direction:column}
+#crt>div{background:#40545c;color:#fff;padding:3px 3%;display:flex;align-items:center;justify-content:space-between}
+#crt section{overflow:auto;overscroll-behavior:contain;padding:0 3% 3%;flex:1}
+#crt header{position:sticky;top:0;background:#d6d6cc;border-bottom:1px solid #939687;margin-bottom:4px}
+#crt button,#crt a{display:inline-block;padding:6px 8px}#crt a{color:#344f65}
+#crt [data-id]{display:flex;width:100%;text-align:left;border-bottom:1px solid #646f732f}
+#crt time{padding-right:1em;font:smaller monospace;opacity:.8}
+#crt :is(button:hover,button:focus-visible,[aria-pressed=true]){background:#587078;color:white}
+#crt strong{display:block;font: bold 1.16em Georgia;margin:9px 0}
+#crt :is(video,img){display:block;width:100%;height:min(38vh,32vw);object-fit:contain;background:#272930}
+@media(orientation:portrait){#crt :is(video,img){height:44vw}}
+#aim,output,#help,#notice{position:absolute;pointer-events:none;color:#fff;text-shadow:0 1px 3px #111,0 0 5px #111,0 0 2px #111;left:50%;transform:translateX(-50%);white-space:nowrap;background:none;max-width:none;padding:0}
+#aim{width:4px;height:4px;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#fffc;box-shadow:0 0 3px #222}
+output{top:calc(50% + 13px);bottom:auto;font-size:clamp(13px,2.1vmin,17px)}
+#help,#notice{bottom:12%;font-size:12px}
+.blocked :is(#aim,output,#help,aside),.clean :is(#aim,#help){display:none}
+#crt .related{display:block;color:#344f65;text-decoration:underline;text-align:left;padding-left:0}#crt .related:hover{color:white}
+dialog.mapping{width:min(1160px,97vw);max-width:100vw;max-height:98dvh;overflow:hidden;padding:0 12px 9px;border:1px solid #665d49;background:#eae0ca;color:#362f28}
+.mapping h3{display:flex;align-items:center;margin:0;padding-right:37px;height:46px;font:normal 20px Georgia,serif}
+.mapping button{font:15px Georgia,serif;background:none;color:inherit;margin:0;padding:6px;min-width:32px;min-height:32px}
+.mapping h3 button:first-child{margin-left:auto}
+.mapping h3 button:not(:first-child),.mapping #close{font:22px Georgia}
+.mapping #close{position:absolute;right:9px;top:3px;z-index:2}
+.mapping :focus-visible{outline:2px solid #853529;outline-offset:-2px}
+.mapping button:hover{color:#932f2d;text-decoration:underline}
+.sheet{position:relative;overflow:hidden;height:min(54vw,calc(77dvh - 106px),620px);touch-action:none;cursor:grab;user-select:none}
+.sheet canvas,.pins{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pins button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:auto;cursor:pointer}
+.caption{position:absolute;font:14px Georgia;padding:2px 4px;background:#eee3c9e8;pointer-events:none}
+.places{display:flex;align-items:center;height:45px;gap:8px}
+.places select{width:min(57%,302px);margin:0;border:1px solid #a79881;background:transparent;font:16px Georgia;color:inherit}
+.mapping .events{max-height:21dvh;overflow-y:auto;overscroll-behavior:contain}
+.mapping .events button{font:15px/1.26 Georgia;padding:5px 3px;color:inherit}
+@media(max-width:600px){
+dialog.mapping{padding:0 6px 6px}.mapping h3{font-size:16px;padding-right:30px}
+.mapping h3 button:first-child{font-size:13px;padding:3px}.mapping #close{right:3px}
+.sheet{height:min(78vw,calc(76dvh - 100px))}
+.mapping .events{max-height:22dvh}}
+@media(max-height:500px){
+.mapping h3{height:36px}.mapping #close{top:0}.places{height:38px}
+.sheet{height:calc(76dvh - 84px)}}
+.mapping [hidden]{display:none}
+.mapping .places button{white-space:nowrap}
+@media(max-width:350px){.mapping h3{font-size:14px}.mapping h3 button{min-width:24px;padding:3px}.places select{width:53%}}
+</style>
+<style>
+#loading{position:fixed;inset:0;background:#121112 url(./peek.webp) center/cover no-repeat;opacity:.63}
+html[lang=en] #help,html[lang=en] output{width:max-content;max-width:92%;text-align:center}
+@media(max-width:480px){nav input{max-width:64px}.mapping h3{display:flex;flex-wrap:wrap;gap:3px;align-items:center;font-size:13px}.mapping h3 button{padding:3px;min-width:24px}}
+</style><!-- BEGIN SITE CONSENT -->
+<link rel="stylesheet" href="../consent.css">
+<script defer src="../consent.js" data-counter-id="102196430" data-privacy-url="../privacy.html"></script>
+<script defer src="../analytics.js" data-counter-id="102196430"></script>
+<!-- END SITE CONSENT -->
+</head><body><div id="loading" aria-hidden="true"></div><main><canvas></canvas><i id="aim"></i><span id="help"></span><span id="notice"></span><nav><button id="sound">Звук</button><input type="range" min="0" max="1" step=".01" value=".36" aria-label="Громкость"><a id="exit" href="/portfolio.html">Выйти</a></nav><output></output><aside><button data-key="a">←</button><button data-key="w">↑</button><button data-key="s">↓</button><button data-key="d">→</button></aside><div id="crt" hidden><div>Тоша Петров<button>В комнату</button></div><section></section></div><div id="reading" hidden><button>←</button><button>→</button><button>Закрыть</button><span></span>　</div></main>
+<dialog><button id="close">×</button><article></article></dialog>
+<script src="./data.js"></script><script src="./land.js"></script>
+<script type="module" src="start.mjs"></script></body></html>

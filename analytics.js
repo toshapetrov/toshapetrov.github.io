@@ -61,6 +61,43 @@
     }
   }
 
+  if (currentRoute === '/exhibitions.html') {
+    const source = language.startsWith('zh') ? 'zh' : language === 'ru' ? 'ru' : 'en';
+    const params = {entry_source:'secret', ui_language:source === 'zh' ? 'en' : source, source_language:source};
+    window.addEventListener('room:discover', () => send('room_discover', params), {once:true});
+    window.addEventListener('room:enter', () => send('room_enter', params));
+  }
+  if (currentRoute === '/room/') {
+    let progress = 0, completed = false, started = false;
+    function context(data) {
+      return {
+        entry_source: ['secret','reload'].includes(data.entry_source) ? data.entry_source : 'direct',
+        ui_language: data.ui_language === 'en' ? 'en' : 'ru',
+        source_language: ['en','ru','zh'].includes(data.source_language) ? data.source_language : undefined
+      };
+    }
+    window.addEventListener('room:ready', ({detail}) => {
+      started = true;
+      const params = context(detail);
+      if (params.entry_source === 'secret' && Number.isSafeInteger(detail.elapsed_ms) && detail.elapsed_ms >= 0)
+        params.elapsed_ms = detail.elapsed_ms;
+      send('room_ready', params);
+    }, {once:true});
+    window.addEventListener('room:state', ({detail}) => {
+      const {from,to} = detail;
+      if (!started || !/^R0[0-4]$/.test(from) || !/^R0[0-4]$/.test(to) || from === to) return;
+      send('room_state', {...context(detail),from,to});
+      if (completed) return;
+      if (from === 'R0'+progress && to === 'R0'+((progress+1)%5)) progress++;
+      else progress = from === 'R00' && to === 'R01' ? 1 : 0;
+      if (progress === 5) {
+        completed = true;
+        send('room_complete', context(detail));
+      }
+    });
+    window.addEventListener('room:exit', ({detail}) => send('room_exit',context(detail)));
+  }
+
   const externalCategories = new Set(['media', 'collaborator', 'institution', 'festival', 'organizer', 'source', 'other']);
 
   function trackExternal(event, link, url, social, details) {
