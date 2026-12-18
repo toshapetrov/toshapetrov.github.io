@@ -63,6 +63,15 @@ dialog.mapping{padding:0 6px 6px}.mapping h3{font-size:16px;padding-right:30px}
 #loading{position:fixed;inset:0;background:#121112 url(./peek.webp) center/cover no-repeat;opacity:.63}
 html[lang=en] #help,html[lang=en] output{width:max-content;max-width:92%;text-align:center}
 @media(max-width:480px){nav input{max-width:64px}.mapping h3{display:flex;flex-wrap:wrap;gap:3px;align-items:center;font-size:13px}.mapping h3 button{padding:3px;min-width:24px}}
+main, main *, dialog, dialog * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+aside button {
+    touch-action: none;
+}
 </style><!-- BEGIN SITE CONSENT -->
 <link rel="stylesheet" href="../consent.css">
 <script defer src="../consent.js" data-counter-id="102196430" data-privacy-url="../privacy.html"></script>
