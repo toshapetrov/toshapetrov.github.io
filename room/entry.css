@@ -1,5 +1,5 @@
 .content-page #room-entry {
- position:relative;display:flex;align-items:center;min-height:84px;
+ position:relative;display:flex;align-items:center;min-height:24px;width:32px;
  color:inherit;opacity:1;margin:0;text-decoration:none;touch-action:pan-y pinch-zoom;
  scroll-margin-block:35vh;isolation:isolate
 }
@@ -30,4 +30,13 @@
 @keyframes shade {0%,68%{opacity:0}100%{opacity:1}}
 @media(prefers-reduced-motion:reduce){
  #room-entry .aperture,#room-entry .aperture::before,#room-entry .name {transition:none}
+}
+.content-page #room-entry.open {
+width: 100%;
+}
+.exhibitions-list > li:has(> #room-entry) {
+list-style: none;margin-bottom: 0;
+}
+#room-entry .name {
+white-space: nowrap;
 }
