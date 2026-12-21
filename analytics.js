@@ -121,11 +121,56 @@
     });
   }
 
+  const related = document.querySelector('.bakst-related');
+  if (related && !related.hidden && typeof IntersectionObserver === 'function') {
+    let timer;
+    function cancel() {
+      clearTimeout(timer);
+      timer = undefined;
+    }
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (document.hidden || !entry.isIntersecting || entry.intersectionRatio < 0.25) {
+          cancel();
+        } else if (timer === undefined) {
+          timer = setTimeout(recordView, 1000);
+        }
+      }
+    }, {threshold: 0.25});
+
+    function recordView() {
+      timer = undefined;
+      if (document.hidden || related.hidden || !related.isConnected) return;
+      const rect = related.getBoundingClientRect();
+      const width = Math.min(rect.right, innerWidth) - Math.max(rect.left, 0);
+      const height = Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0);
+      if (width <= 0 || height <= 0 || width * height < rect.width * rect.height * 0.25) return;
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', watch);
+      send('related_work_view', {source: related.querySelector('a').dataset.source, language});
+    }
+
+    function watch() {
+      cancel();
+      observer.disconnect();
+      if (!document.hidden) observer.observe(related);
+    }
+    document.addEventListener('visibilitychange', watch);
+    watch();
+  }
+
   function handleLink(event) {
     if (!enabled()) return;
     if (event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return;
     const link = event.target.closest?.('a[href], [data-image-open]');
     if (!link) return;
+    if (related && !related.hidden && link.dataset.destination && related.contains(link)) {
+      if (event.type === 'click' && event.button === 0) {
+        const {source, destination, position} = link.dataset;
+        send('related_work_click', {source, destination, position: Number(position), language});
+      }
+      return;
+    }
     const url = parseURL(link.dataset.imageOpen || link.href);
     if (!url) return;
     const pdf = /^\/downloads\/(tosha-petrov-(cv|portfolio)-(ru|en)\.pdf)$/.exec(url.pathname);

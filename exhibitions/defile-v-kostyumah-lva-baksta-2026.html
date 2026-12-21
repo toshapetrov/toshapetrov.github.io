@@ -31,6 +31,21 @@
     @media (max-width: 560px) {
       .bakst-project .bakst-workspace { grid-template-columns: minmax(0, 1fr); }
     }
+    .bakst-related { margin-block: 2rem; }
+    .bakst-related div { display:grid; grid-template-columns: minmax(110px,.56fr) minmax(112px,.666fr) 1.68fr; gap:1.25rem 1rem; align-items:end; }
+    .bakst-related a { margin:0; font-size:.9em; }
+    .bakst-related a:focus-visible { outline:2px solid currentColor; outline-offset:4px; }
+    .bakst-related img { width:100%; margin-bottom:.5rem; }
+    .bakst-related span { display:block; }
+    @media (max-width:560px) {
+      .bakst-related div { grid-template-columns:1fr; }
+      .bakst-related a { width:fit-content; max-width:100%; }
+      .bakst-related a:first-child { width:min(47.45vw,201px); }
+      .bakst-related a:nth-child(2) { width:min(56.58vw,240px); }
+      .bakst-related a:last-child { width:100%; }
+      .bakst-related span { display:inline; }
+      .bakst-related span::before { content:'· '; }
+    }
   </style>
   <meta name="author" content="Тоша Петров / Tosha Petrov">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -150,6 +165,23 @@
     <figcaption>Оранжевый костюм на экранах инсталляции в Третьяковской галерее.</figcaption>
   </figure>
   <p>Спасибо Третьяковке, кураторам и <a data-link-category="collaborator" href="https://t.me/art_times_ru">Наталии Горюновой</a> за доверие!</p>
+  <section class="bakst-related" aria-labelledby="related-works">
+    <h2 id="related-works">Другие работы</h2>
+    <div>
+      <a href="../performans-muhi-2026.html" data-source="defile-v-kostyumah-lva-baksta-2026" data-destination="performans-muhi-2026" data-position="1">
+        <img src="../previews/n1-400.webp" srcset="../previews/n1-200.webp 200w, ../previews/n1-400.webp 400w, ../previews/n1-612.webp 612w" sizes="(max-width:423px) 47.45vw, (max-width:560px) 201px, 110px" width="768" height="1376" loading="lazy" decoding="async" alt="">
+        Перформанс мухи <span>2026</span>
+      </a>
+      <a href="obrazy-pamyati-2025.html" data-source="defile-v-kostyumah-lva-baksta-2026" data-destination="obrazy-pamyati-2025" data-position="2">
+        <img src="../previews/photo-03-400.webp" srcset="../previews/photo-03-200.webp 200w, ../previews/photo-03-400.webp 400w, ../previews/photo-03-612.webp 612w" sizes="(max-width:423px) 56.58vw, (max-width:560px) 240px, 124px" width="852" height="1280" loading="lazy" decoding="async" alt="">
+        Образы памяти <span>2025</span>
+      </a>
+      <a href="narspi-2024.html" data-source="defile-v-kostyumah-lva-baksta-2026" data-destination="narspi-2024" data-position="3">
+        <img src="../previews/photo-02-400.webp" srcset="../previews/photo-02-200.webp 200w, ../previews/photo-02-400.webp 400w, ../previews/photo-02-612.webp 612w" sizes="(max-width:360px) calc(100vw - 64px), (max-width:560px) calc(100vw - 72px), 306px" width="612" height="364" loading="lazy" decoding="async" alt="">
+        Нарспи <span>2024</span>
+      </a>
+    </div>
+  </section>
   <section aria-labelledby="project-press"><h2 id="project-press">Публикации о проекте</h2><p>Pitch · Telegram-канал «Двусторонний скотч» · <time datetime="2026-12-16">16 декабря 2026</time></p><p><a data-link-category="media" data-project-source="" href="https://t.me/pitchmuseums/320" target="_blank" rel="noopener noreferrer">Семь хороших музейных референсов-2026</a></p><p>«Дефиле» вошло в подборку музейных проектов года под номером 4.</p><p>Журналист Online (факультет журналистики МГУ) · <time datetime="2026-12-14">14 декабря 2026</time> · Лада Замотохина</p><p><a data-link-category="media" href="https://journonline.msu.ru/articles/note/epokha-odetaya-v-modern/" target="_blank" rel="noopener noreferrer">Эпоха, одетая в модерн</a></p><p>В обзоре выставки Лада Замотохина отдельно отмечает видеопроект «Дефиле» и его автора Тошу Петрова.</p><p>Art MUSE · <time datetime="2026-11-24">24 ноября 2026</time> · Ирина Пивкина</p><p><a data-link-category="media" href="https://www.artmusemagazine.ru/events/lev-bakst-tretyakovka" target="_blank" rel="noopener noreferrer">Лев Бакст выходит на подиум</a></p><p>Материал Ирины Пивкиной о «Дефиле»: работа над костюмами, движением и визуальной подачей. О подготовке проекта рассказывает Наталия Горюнова из Третьяковской галереи.</p></section>
 </article>
   <nav aria-label="Назад к списку"><a href="../exhibitions.html">← Все выставки</a></nav>
